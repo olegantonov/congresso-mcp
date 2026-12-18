@@ -1,0 +1,16 @@
+name: Ideia ou nova ferramenta
+description: Sugira uma pergunta que o servidor ainda não responde bem
+labels: [enhancement]
+body:
+  - type: textarea
+    id: pergunta
+    attributes:
+      label: Que pergunta você quer fazer ao assistente?
+      placeholder: "Quais deputados mudaram de partido neste ano?"
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Onde está o dado
+      description: Endpoint da API, página do site da Câmara ou do Senado, se souber.

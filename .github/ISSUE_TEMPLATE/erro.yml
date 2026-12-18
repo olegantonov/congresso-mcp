@@ -1,0 +1,27 @@
+name: Erro
+description: Uma ferramenta falhou ou devolveu algo errado
+labels: [bug]
+body:
+  - type: input
+    id: ferramenta
+    attributes:
+      label: Ferramenta
+      placeholder: camara_votacao
+    validations:
+      required: true
+  - type: textarea
+    id: argumentos
+    attributes:
+      label: Argumentos usados
+      render: json
+  - type: textarea
+    id: resultado
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: input
+    id: cliente
+    attributes:
+      label: Cliente MCP e versão
+      placeholder: Claude Desktop, Cursor, VS Code...
