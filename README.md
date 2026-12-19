@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/olegantonov/congresso-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/olegantonov/congresso-mcp/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/congresso-mcp)](https://pypi.org/project/congresso-mcp/)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+
+<!-- mcp-name: io.github.olegantonov/congresso-mcp -->
 
 Servidor [MCP](https://modelcontextprotocol.io) com os dados abertos da **Câmara dos Deputados** e do **Senado Federal**.
 Ligue-o ao Claude, Cursor, VS Code, Codex ou outro cliente MCP e pergunte sobre deputados, senadores, projetos,
@@ -31,13 +34,13 @@ Você precisa do [uv](https://docs.astral.sh/uv/getting-started/installation/). 
 servidor sem instalar nada de forma permanente:
 
 ```bash
-uvx --from git+https://github.com/olegantonov/congresso-mcp congresso-mcp
+uvx congresso-mcp
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add congresso -- uvx --from git+https://github.com/olegantonov/congresso-mcp congresso-mcp
+claude mcp add congresso -- uvx congresso-mcp
 ```
 
 ### Claude Desktop
@@ -49,7 +52,7 @@ Em **Configurações → Desenvolvedor → Editar configuração**, acrescente a
   "mcpServers": {
     "congresso": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/olegantonov/congresso-mcp", "congresso-mcp"]
+      "args": ["congresso-mcp"]
     }
   }
 }
@@ -69,7 +72,7 @@ Em `.vscode/mcp.json`:
     "congresso": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/olegantonov/congresso-mcp", "congresso-mcp"]
+      "args": ["congresso-mcp"]
     }
   }
 }
@@ -82,7 +85,7 @@ Em `~/.codex/config.toml`:
 ```toml
 [mcp_servers.congresso]
 command = "uvx"
-args = ["--from", "git+https://github.com/olegantonov/congresso-mcp", "congresso-mcp"]
+args = ["congresso-mcp"]
 ```
 
 ### Servidor HTTP
@@ -90,7 +93,7 @@ args = ["--from", "git+https://github.com/olegantonov/congresso-mcp", "congresso
 Para clientes que se conectam por URL:
 
 ```bash
-uvx --from git+https://github.com/olegantonov/congresso-mcp congresso-mcp --transport streamable-http --port 8000
+uvx congresso-mcp --transport streamable-http --port 8000
 ```
 
 O endpoint fica em `http://127.0.0.1:8000/mcp`. Por padrão ele só aceita conexões da própria máquina (`--host 127.0.0.1`).
@@ -215,7 +218,7 @@ Install with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 # Claude Code
-claude mcp add congresso -- uvx --from git+https://github.com/olegantonov/congresso-mcp congresso-mcp
+claude mcp add congresso -- uvx congresso-mcp
 ```
 
 For Claude Desktop, Cursor, VS Code and Codex, see the configuration snippets above. Use

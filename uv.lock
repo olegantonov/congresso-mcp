@@ -43,9 +43,13 @@ wheels = [
 [[package]]
 name = "camara-deputados"
 version = "1.1.1"
-source = { git = "https://github.com/olegantonov/camara-deputados?tag=v1.1.1#c9b7c25f0901d3ac8901477668469238aaf74a66" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bd/67/523edcba852ba63c40f280f1eac53a1abc19292eb80b70f6c97475517f0d/camara_deputados-1.1.1.tar.gz", hash = "sha256:bd39fd7790f6f99d413d4abe86d7e70d6d29431d5111d276e319ea7b751b5abf", size = 14226, upload-time = "2026-12-19T01:17:40.425Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/5d/afd432c307994292573e25b3b81f99239dd876656471c3a626a397be935a/camara_deputados-1.1.1-py3-none-any.whl", hash = "sha256:6f1b0556285f805c62a98e37c0045945d5c284db710bcc27a2cef6ec3e080c86", size = 11064, upload-time = "2026-12-19T01:17:39.417Z" },
 ]
 
 [[package]]
@@ -191,9 +195,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "camara-deputados", git = "https://github.com/olegantonov/camara-deputados?tag=v1.1.1" },
+    { name = "camara-deputados", specifier = ">=1.1.1" },
     { name = "mcp", specifier = "==2.3.0" },
-    { name = "senado-federal", git = "https://github.com/olegantonov/senado-federal?tag=v1.1.0" },
+    { name = "senado-federal", specifier = ">=1.1.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -871,9 +875,13 @@ wheels = [
 [[package]]
 name = "senado-federal"
 version = "1.1.0"
-source = { git = "https://github.com/olegantonov/senado-federal?tag=v1.1.0#04db4832abcbfa3492314f44d6abfd64617bedca" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5e/be/121a1ae9ff363731efeea4811148a5a2bf70aa32aaa6f11a91e3c03cb570/senado_federal-1.1.0.tar.gz", hash = "sha256:f020c0d87a847ebb10451bb56c0842ea599985ee45c4e472afc676e8652fcaea", size = 17018, upload-time = "2026-12-19T01:17:41.969Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dd/44/8a0cbdd4ea157ead7ace77765aafe6034d09a9eb472e2b5f20bf0462da8d/senado_federal-1.1.0-py3-none-any.whl", hash = "sha256:4ca1dd32947e3a69b0264d51cc7b2b9d8dae8884e3a9affb8247a78ad578cc66", size = 14140, upload-time = "2026-12-19T01:17:43.046Z" },
 ]
 
 [[package]]
