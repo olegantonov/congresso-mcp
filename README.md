@@ -4,6 +4,7 @@
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/congresso-mcp)](https://pypi.org/project/congresso-mcp/)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+[![congresso-mcp no Glama](https://glama.ai/mcp/servers/olegantonov/congresso-mcp/badges/score.svg)](https://glama.ai/mcp/servers/olegantonov/congresso-mcp)
 
 <!-- mcp-name: io.github.olegantonov/congresso-mcp -->
 
