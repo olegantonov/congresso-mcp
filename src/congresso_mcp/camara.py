@@ -146,6 +146,18 @@ async def camara_deputado(
     return resposta(perfil)
 
 
+def _valor_cota(despesa: dict) -> float:
+    """Valor líquido de uma despesa da cota, com o sinal corrigido.
+
+    A Câmara publica ``valorLiquido`` negativo na maioria das despesas comuns,
+    na API e nos arquivos anuais. Quem indica estorno é o ``valorDocumento``
+    negativo (em geral, passagem cancelada). Com essa regra, a soma confere com
+    o total mostrado na página do deputado no portal da Câmara.
+    """
+    valor = abs(numero(despesa.get("valorLiquido")))
+    return -valor if numero(despesa.get("valorDocumento")) < 0 else valor
+
+
 @ferramenta("Despesas de deputado (CEAP)")
 async def camara_despesas_deputado(
     id_deputado: IdDeputado,
@@ -155,16 +167,17 @@ async def camara_despesas_deputado(
 ) -> str:
     """Gastos da cota parlamentar (CEAP) de um deputado, somados por tipo e por fornecedor.
 
-    Valores líquidos em reais, como publicados pela Câmara. CPF de fornecedor
-    pessoa física é omitido.
+    Valores líquidos em reais, já descontados os estornos (valores negativos,
+    em geral passagens canceladas). CPF de fornecedor pessoa física é omitido.
     """
     ano = ano or hoje().year
     params: dict = {"ano": ano}
     if mes:
         params["mes"] = mes
     itens = await camara_lista(f"/deputados/{id_deputado}/despesas", params, limite=5000)
-    total = round(sum(numero(i.get("valorLiquido")) for i in itens), 2)
-    mais_altas = sorted(itens, key=lambda i: numero(i.get("valorLiquido")), reverse=True)[:maiores]
+    itens = [{**i, "valorLiquido": _valor_cota(i)} for i in itens]
+    total = round(sum(i["valorLiquido"] for i in itens), 2)
+    mais_altas = sorted(itens, key=lambda i: i["valorLiquido"], reverse=True)[:maiores]
     return resposta(
         {
             "id_deputado": id_deputado,
@@ -180,7 +193,7 @@ async def camara_despesas_deputado(
                     "tipo": i.get("tipoDespesa"),
                     "fornecedor": i.get("nomeFornecedor"),
                     "cnpj": documento_empresa(i.get("cnpjCpfFornecedor")),
-                    "valor": numero(i.get("valorLiquido")),
+                    "valor": i["valorLiquido"],
                     "documento": i.get("urlDocumento"),
                 }
                 for i in mais_altas

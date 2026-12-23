@@ -169,6 +169,10 @@ Senado, que pode citar servidores. CNPJ de empresas aparece normalmente.
 - Sem datas, a pesquisa de proposições da Câmara cobre só os últimos 30 dias. Para projetos antigos, informe o ano.
 - Desde 2019 um projeto mantém o mesmo número nas duas Casas. Projetos anteriores mudavam de número (por exemplo, PL
   na Câmara virava PLC no Senado), e a busca cruzada pode não encontrar o par.
+- Só com termo ou autor, a pesquisa de matérias do Senado traz apenas o que está em tramitação. Informe sigla, ano ou
+  data para incluir as encerradas. O campo `cobertura` avisa quando o resultado é parcial.
+- A Câmara publica o valor líquido da cota com sinal trocado na maioria das despesas. O servidor corrige o sinal e
+  desconta só os estornos, como faz a página do deputado no portal da Câmara.
 - Para manter as respostas pequenas, cada consulta aceita um intervalo máximo: 90 dias para votações, 31 para agenda e
   um ano para discursos.
 

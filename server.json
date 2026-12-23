@@ -3,7 +3,7 @@
   "name": "io.github.olegantonov/congresso-mcp",
   "title": "Congresso Nacional do Brasil",
   "description": "Open data from Brazil's Chamber of Deputies and Federal Senate: bills, votes, agenda and expenses.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "repository": {
     "url": "https://github.com/olegantonov/congresso-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "congresso-mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       }

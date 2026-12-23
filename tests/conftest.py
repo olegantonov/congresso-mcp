@@ -1,5 +1,7 @@
 """Fixtures comuns. Os clientes HTTP são trocados por dublês com dados fictícios."""
 
+from datetime import date
+
 import pytest
 from mcp import Client
 
@@ -30,6 +32,34 @@ class CamaraFalsa:
         pass
 
 
+class SenadoFalso:
+    """Dublê do SenadoClient. Recusa o que a API real recusa na pesquisa de processos."""
+
+    def __init__(self) -> None:
+        self.processos: list[dict] = []
+        self.pesquisas: list[dict] = []
+
+    async def pesquisar_processos(self, **filtros):
+        self.pesquisas.append(filtros)
+        inicio, fim = (
+            date.fromisoformat(filtros[c]) if filtros[c] else None
+            for c in ("data_inicio_apresentacao", "data_fim_apresentacao")
+        )
+        assert all(not filtros[c] or "-" in filtros[c] for c in ("data_inicio_apresentacao", "data_fim_apresentacao"))
+        if not (filtros["sigla"] or filtros["numero"] or filtros["ano"] or filtros["tramitando"]):
+            assert filtros["tramitando"] is None or inicio or fim
+            assert not (inicio and fim) or (fim - inicio).days <= 365
+        return [
+            p
+            for p in self.processos
+            if (not inicio or p["dataApresentacao"] >= inicio.isoformat())
+            and (not fim or p["dataApresentacao"] <= fim.isoformat())
+        ]
+
+    async def close(self) -> None:
+        pass
+
+
 class SenadoAdmFalso:
     def __init__(self) -> None:
         self.ceap: list[dict] = []
@@ -53,6 +83,16 @@ def camara_falsa():
     clientes._estado.cache.clear()
     yield falsa
     clientes._estado.camara = None
+    clientes._estado.cache.clear()
+
+
+@pytest.fixture
+def senado_falso():
+    falso = SenadoFalso()
+    clientes._estado.senado = falso
+    clientes._estado.cache.clear()
+    yield falso
+    clientes._estado.senado = None
     clientes._estado.cache.clear()
 
 

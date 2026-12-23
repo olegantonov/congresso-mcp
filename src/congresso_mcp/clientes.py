@@ -20,6 +20,9 @@ _estado = _Clientes()
 
 CACHE_SEGUNDOS = 3600
 
+SENADO_ESPERA = 20.0
+"""Segundos sem resposta até tentar de novo. O Senado às vezes trava uma consulta que, repetida, leva 0,1 s."""
+
 
 def camara() -> CamaraClient:
     if _estado.camara is None:
@@ -29,7 +32,7 @@ def camara() -> CamaraClient:
 
 def senado() -> SenadoClient:
     if _estado.senado is None:
-        _estado.senado = SenadoClient()
+        _estado.senado = SenadoClient(timeout=SENADO_ESPERA)
     return _estado.senado
 
 

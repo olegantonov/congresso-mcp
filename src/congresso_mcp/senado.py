@@ -329,8 +329,51 @@ def _resumo_processo(p: dict) -> dict:
     }
 
 
-def _yyyymmdd(d: date | None) -> str | None:
-    return d.strftime("%Y%m%d") if d else None
+MAX_ANOS_PESQUISA = 10
+
+
+def _janelas(inicio: date, fim: date) -> list[tuple[date, date]]:
+    """Divide um período em trechos de até um ano, o máximo que a API aceita por consulta."""
+    trechos = []
+    while inicio <= fim:
+        ultimo = min(inicio + timedelta(days=364), fim)
+        trechos.append((inicio, ultimo))
+        inicio = ultimo + timedelta(days=1)
+    return trechos
+
+
+def _periodos_da_pesquisa(
+    desde: date | None, ate: date | None, tramitando: bool | None, filtro_amplo: bool
+) -> tuple[list[tuple[date | None, date | None]], str | None]:
+    """Consultas necessárias para cobrir o período pedido e o alerta de cobertura, se houver.
+
+    Sem sigla, número, ano ou ``tramitando=S`` (``filtro_amplo``), a API do
+    Senado recusa períodos acima de um ano, corta em um ano quando só há uma das
+    datas e, sem data nenhuma, devolve só o que está em tramitação.
+    """
+    if desde and ate and desde > ate:
+        raise ToolError("A data inicial é posterior à data final.")
+    if filtro_amplo:
+        return [(desde, ate)], None
+    if not desde and not ate:
+        if tramitando is False:
+            raise ToolError("Para buscar matérias encerradas, informe também sigla, ano ou data de apresentação.")
+        return [(None, None)], (
+            "Só matérias em tramitação. Para incluir as encerradas, informe sigla, ano ou data de apresentação."
+        )
+    cobertura = None
+    if not desde:
+        desde = ate - timedelta(days=364)
+        cobertura = f"Só matérias apresentadas de {desde} a {ate}. Informe 'apresentada_desde' para ir mais longe."
+    ate = ate or hoje()
+    if desde > ate:
+        raise ToolError("A data inicial está no futuro.")
+    trechos = _janelas(desde, ate)
+    if len(trechos) > MAX_ANOS_PESQUISA:
+        raise ToolError(
+            f"Período longo demais: use no máximo {MAX_ANOS_PESQUISA} anos por consulta ou informe também a sigla."
+        )
+    return trechos, cobertura
 
 
 @ferramenta("Pesquisar matérias no Senado")
@@ -349,22 +392,31 @@ async def senado_pesquisar_materias(
 ) -> str:
     """Pesquisa projetos e outras matérias no Senado. Informe ao menos um filtro.
 
-    Devolve o `id` do processo para `senado_materia`.
+    Só com termo ou autor, o Senado devolve apenas o que está em tramitação:
+    informe também sigla, ano ou data para incluir as encerradas. `cobertura`
+    avisa quando o resultado é parcial. Devolve o `id` do processo para
+    `senado_materia`.
     """
     if not any([sigla, numero, ano, termo, autor, apresentada_desde, apresentada_ate]):
         raise ToolError("Informe ao menos um filtro: sigla, número, ano, termo, autor ou data de apresentação.")
-    itens = await senado().pesquisar_processos(
-        sigla=sigla.upper() if sigla else None,
-        numero=str(numero) if numero else None,
-        ano=ano,
-        tramitando=tramitando,
-        autor=autor,
-        assunto=termo,
-        data_inicio_apresentacao=_yyyymmdd(apresentada_desde),
-        data_fim_apresentacao=_yyyymmdd(apresentada_ate),
+    periodos, cobertura = _periodos_da_pesquisa(
+        apresentada_desde, apresentada_ate, tramitando, filtro_amplo=bool(sigla or numero or ano or tramitando)
     )
+    itens: list[dict] = []
+    for desde, ate in periodos:
+        itens += await senado().pesquisar_processos(
+            sigla=sigla.upper() if sigla else None,
+            numero=str(numero) if numero else None,
+            ano=ano,
+            tramitando=tramitando,
+            autor=autor,
+            assunto=termo,
+            # A API exige AAAA-MM-DD. O senado-federal 1.1.0 documenta AAAAMMDD, que dá erro 400.
+            data_inicio_apresentacao=desde.isoformat() if desde else None,
+            data_fim_apresentacao=ate.isoformat() if ate else None,
+        )
     itens.sort(key=lambda p: p.get("dataApresentacao") or "", reverse=True)
-    return resposta(recorte([_resumo_processo(p) for p in itens], limite, total=len(itens)))
+    return resposta({"cobertura": cobertura, **recorte([_resumo_processo(p) for p in itens], limite, total=len(itens))})
 
 
 async def _localizar_processo(
