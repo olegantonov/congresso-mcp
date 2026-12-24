@@ -60,6 +60,19 @@ def periodo(
     return inicio, fim
 
 
+UFS = frozenset(
+    "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()  # noqa: SIM905
+)
+
+
+def validar_uf(uf: str) -> str:
+    """Sigla de UF em maiúsculas; sigla desconhecida vira erro em vez de lista vazia."""
+    sigla = uf.strip().upper()
+    if sigla not in UFS:
+        raise ToolError(f"UF '{uf}' inválida. Use a sigla de duas letras, por exemplo SP, RS ou DF.")
+    return sigla
+
+
 def normalizar(texto: str | None) -> str:
     """Texto em minúsculas e sem acentos, para comparar nomes."""
     if not texto:
@@ -123,10 +136,23 @@ def numero(valor: Any) -> float:
         return 0.0
 
 
+def _cnpj_valido(digitos: str) -> bool:
+    if len(set(digitos)) == 1:
+        return False
+    for tamanho, pesos in ((12, (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)), (13, (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2))):
+        resto = sum(int(d) * p for d, p in zip(digitos[:tamanho], pesos, strict=True)) % 11
+        if int(digitos[tamanho]) != (0 if resto < 2 else 11 - resto):
+            return False
+    return True
+
+
 def documento_empresa(valor: Any) -> str | None:
-    """Mantém CNPJ e omite CPF de fornecedores pessoa física."""
+    """Mantém CNPJ e omite CPF de fornecedores pessoa física.
+
+    Um CPF completado com zeros até 14 dígitos não passa: o dígito verificador do CNPJ precisa fechar.
+    """
     digitos = "".join(c for c in str(valor or "") if c.isdigit())
-    if len(digitos) != 14:
+    if len(digitos) != 14 or not _cnpj_valido(digitos):
         return None
     return f"{digitos[:2]}.{digitos[2:5]}.{digitos[5:8]}/{digitos[8:12]}-{digitos[12:]}"
 

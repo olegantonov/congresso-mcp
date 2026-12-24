@@ -1,13 +1,14 @@
 """Ferramentas da Câmara dos Deputados (API Dados Abertos v2)."""
 
-import asyncio
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from typing import Annotated, Literal
 
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
 from .clientes import camara, camara_lista, camara_subrecurso
+from .concorrencia import juntar
 from .formatar import (
     documento_empresa,
     encurtar,
@@ -19,13 +20,21 @@ from .formatar import (
     recorte,
     resposta,
     somar_por,
+    validar_uf,
 )
 from .registro import Limite, ferramenta
 
 PLENARIO = 180
+MAX_ID = 2_000_000_000
+PAGINAS_DESPESAS = 30
+MAX_DESPESAS = PAGINAS_DESPESAS * 100
+"""Documentos lidos de um ano de CEAP. O maior caso conhecido tem 2.149."""
+
 FICHA_PROPOSICAO = "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao={}"
 
-IdDeputado = Annotated[int, Field(description="ID do deputado na API da Câmara (veja camara_buscar_deputados).")]
+IdDeputado = Annotated[
+    int, Field(ge=1, le=MAX_ID, description="ID do deputado na API da Câmara (veja camara_buscar_deputados).")
+]
 DataOpcional = Annotated[date | None, Field(description="Data no formato AAAA-MM-DD.")]
 
 
@@ -47,9 +56,11 @@ def _aprovada(valor) -> bool | None:
 
 @ferramenta("Buscar deputados")
 async def camara_buscar_deputados(
-    nome: Annotated[str | None, Field(description="Parte do nome parlamentar. Ex.: 'Tabata'.")] = None,
-    uf: Annotated[str | None, Field(description="Sigla da UF. Ex.: 'SP'.")] = None,
-    partido: Annotated[str | None, Field(description="Sigla do partido. Ex.: 'PSB'.")] = None,
+    nome: Annotated[str | None, Field(max_length=200, description="Parte do nome parlamentar. Ex.: 'Silva'.")] = None,
+    uf: Annotated[str | None, Field(max_length=200, description="Sigla da UF. Ex.: 'SP'.")] = None,
+    partido: Annotated[
+        str | None, Field(max_length=200, description="Sigla do partido, como a Câmara publica.")
+    ] = None,
     legislatura: Annotated[
         int | None,
         Field(description="Número da legislatura (57 = 2023 a 2027). Sem ele, vêm só os deputados em exercício."),
@@ -64,7 +75,7 @@ async def camara_buscar_deputados(
     if nome:
         params["nome"] = nome
     if uf:
-        params["siglaUf"] = uf.upper()
+        params["siglaUf"] = validar_uf(uf)
     if partido:
         params["siglaPartido"] = partido.upper()
     if legislatura:
@@ -125,7 +136,7 @@ async def camara_deputado(
         "ocupacoes": lambda: camara_subrecurso(f"/deputados/{id_deputado}/ocupacoes"),
         "profissoes": lambda: camara_subrecurso(f"/deputados/{id_deputado}/profissoes"),
     }
-    resultados = await asyncio.gather(*(buscas[s]() for s in secoes))
+    resultados = await juntar(*(buscas[s]() for s in secoes))
     for secao, itens in zip(secoes, resultados, strict=True):
         if secao == "orgaos":
             itens = sorted(itens, key=lambda o: o.get("dataInicio") or "", reverse=True)
@@ -158,10 +169,10 @@ def _valor_cota(despesa: dict) -> float:
     return -valor if numero(despesa.get("valorDocumento")) < 0 else valor
 
 
-@ferramenta("Despesas de deputado (CEAP)")
+@ferramenta("Despesas de deputado (CEAP)", peso=5)
 async def camara_despesas_deputado(
     id_deputado: IdDeputado,
-    ano: Annotated[int | None, Field(description="Ano das despesas. Padrão: ano atual.")] = None,
+    ano: Annotated[int | None, Field(ge=2008, le=2100, description="Ano das despesas. Padrão: ano atual.")] = None,
     mes: Annotated[int | None, Field(ge=1, le=12, description="Mês (1 a 12). Sem ele, soma o ano todo.")] = None,
     maiores: Annotated[int, Field(ge=0, le=50, description="Quantas despesas individuais mais altas listar.")] = 10,
 ) -> str:
@@ -171,10 +182,17 @@ async def camara_despesas_deputado(
     em geral passagens canceladas). CPF de fornecedor pessoa física é omitido.
     """
     ano = ano or hoje().year
+    if ano > hoje().year:
+        raise ToolError(f"O ano {ano} ainda não tem despesas.")
     params: dict = {"ano": ano}
     if mes:
         params["mes"] = mes
-    itens = await camara_lista(f"/deputados/{id_deputado}/despesas", params, limite=5000)
+    itens = await camara_lista(f"/deputados/{id_deputado}/despesas", params, limite=MAX_DESPESAS + 1)
+    if len(itens) > MAX_DESPESAS:
+        raise ToolError(
+            f"Há mais de {MAX_DESPESAS} documentos de despesa nesse período; um total parcial enganaria. "
+            "Informe o parâmetro 'mes' para consultar um mês por vez."
+        )
     itens = [{**i, "valorLiquido": _valor_cota(i)} for i in itens]
     total = round(sum(i["valorLiquido"] for i in itens), 2)
     mais_altas = sorted(itens, key=lambda i: i["valorLiquido"], reverse=True)[:maiores]
@@ -243,12 +261,14 @@ async def camara_discursos_deputado(
 
 @ferramenta("Pesquisar proposições na Câmara")
 async def camara_pesquisar_proposicoes(
-    termos: Annotated[str | None, Field(description="Palavras-chave na ementa e na indexação.")] = None,
-    sigla_tipo: Annotated[str | None, Field(description="Tipo: PL, PEC, PLP, MPV, PDL, REQ...")] = None,
-    numero: Annotated[int | None, Field(description="Número da proposição.")] = None,
+    termos: Annotated[str | None, Field(max_length=200, description="Palavras-chave na ementa e na indexação.")] = None,
+    sigla_tipo: Annotated[str | None, Field(max_length=200, description="Tipo: PL, PEC, PLP, MPV, PDL, REQ...")] = None,
+    numero: Annotated[int | None, Field(ge=1, le=2_000_000_000, description="Número da proposição.")] = None,
     ano: Annotated[int | None, Field(description="Ano de apresentação.")] = None,
-    autor: Annotated[str | None, Field(description="Nome do autor.")] = None,
-    cod_tema: Annotated[int | None, Field(description="Código de tema (veja camara_referencias).")] = None,
+    autor: Annotated[str | None, Field(max_length=200, description="Nome do autor.")] = None,
+    cod_tema: Annotated[
+        int | None, Field(ge=1, le=100_000, description="Código de tema (veja camara_referencias).")
+    ] = None,
     apresentada_desde: DataOpcional = None,
     apresentada_ate: DataOpcional = None,
     limite: Limite = 20,
@@ -258,6 +278,11 @@ async def camara_pesquisar_proposicoes(
     Atenção: sem `ano` nem datas, a API só considera proposições apresentadas
     nos últimos 30 dias. Para temas antigos, informe o ano.
     """
+    if apresentada_desde and apresentada_ate and (apresentada_ate - apresentada_desde).days > 92:
+        raise ToolError(
+            "A Câmara aceita no máximo 3 meses entre 'apresentada_desde' e 'apresentada_ate'. "
+            "Para um ano inteiro, use o parâmetro 'ano'; ou divida a consulta em períodos menores."
+        )
     params: dict = {"ordem": "DESC", "ordenarPor": "id"}
     for chave, valor in (
         ("keywords", termos),
@@ -279,9 +304,9 @@ async def camara_pesquisar_proposicoes(
 SecaoProposicao = Literal["autores", "tramitacao", "votacoes", "temas", "relacionadas"]
 
 
-@ferramenta("Detalhe de proposição da Câmara")
+@ferramenta("Detalhe de proposição da Câmara", peso=lambda a: 3 if len(a.get("secoes") or []) >= 3 else 1)
 async def camara_proposicao(
-    id_proposicao: Annotated[int, Field(description="ID da proposição na API da Câmara.")],
+    id_proposicao: Annotated[int, Field(ge=1, le=MAX_ID, description="ID da proposição na API da Câmara.")],
     secoes: Annotated[
         list[SecaoProposicao] | None,
         Field(description="Dados extras. Padrão: autores e tramitação."),
@@ -290,7 +315,7 @@ async def camara_proposicao(
 ) -> str:
     """Situação atual, ementa, autores, últimos passos da tramitação e votações de uma proposição."""
     secoes = list(dict.fromkeys(secoes if secoes is not None else ["autores", "tramitacao"]))
-    detalhe, *extras = await asyncio.gather(
+    detalhe, *extras = await juntar(
         camara().get_proposicao_detalhe(id_proposicao),
         *(camara_subrecurso(f"/proposicoes/{id_proposicao}/{s.replace('tramitacao', 'tramitacoes')}") for s in secoes),
     )
@@ -374,7 +399,9 @@ async def camara_votacoes(
     somente_plenario: Annotated[
         bool, Field(description="Só votações do Plenário. Desligue para incluir comissões.")
     ] = True,
-    id_orgao: Annotated[int | None, Field(description="ID de um órgão específico (sobrepõe somente_plenario).")] = None,
+    id_orgao: Annotated[
+        int | None, Field(ge=1, le=MAX_ID, description="ID de um órgão específico (sobrepõe somente_plenario).")
+    ] = None,
     limite: Limite = 30,
 ) -> str:
     """Votações registradas no período, da mais recente para a mais antiga. Padrão: últimos 7 dias.
@@ -384,7 +411,9 @@ async def camara_votacoes(
     inicio, fim = periodo(data_inicio, data_fim, dias_padrao=7, max_dias=90)
     params: dict = {
         "dataInicio": inicio.isoformat(),
-        "dataFim": fim.isoformat(),
+        # Na rota /votacoes a Câmara trata dataFim como limite exclusivo: um dia só
+        # (inicio == fim) volta vazio. Pedimos um dia a mais para o fim ser inclusivo.
+        "dataFim": (fim + timedelta(days=1)).isoformat(),
         "ordem": "DESC",
         "ordenarPor": "dataHoraRegistro",
     }
@@ -408,13 +437,14 @@ async def camara_votacoes(
 
 @ferramenta("Placar e votos de uma votação da Câmara")
 async def camara_votacao(
-    id_votacao: Annotated[str, Field(description="ID da votação, como '2487262-70'.")],
+    id_votacao: Annotated[str, Field(pattern=r"^\d{1,12}-\d{1,6}$", description="ID da votação, como '2487262-70'.")],
     listar_votos: Annotated[bool, Field(description="Lista o voto de cada deputado.")] = False,
-    partido: Annotated[str | None, Field(description="Filtra a lista de votos por partido.")] = None,
-    uf: Annotated[str | None, Field(description="Filtra a lista de votos por UF.")] = None,
+    partido: Annotated[str | None, Field(max_length=200, description="Filtra a lista de votos por partido.")] = None,
+    uf: Annotated[str | None, Field(max_length=200, description="Filtra a lista de votos por UF.")] = None,
 ) -> str:
     """Resultado de uma votação: descrição, placar, placar por partido, orientação das bancadas e votos nominais."""
-    detalhe, orientacoes, votos = await asyncio.gather(
+    sigla_uf = validar_uf(uf) if uf else None
+    detalhe, orientacoes, votos = await juntar(
         camara().get_votacao_detalhe(id_votacao),
         camara_subrecurso(f"/votacoes/{id_votacao}/orientacoes"),
         camara_subrecurso(f"/votacoes/{id_votacao}/votos"),
@@ -456,7 +486,7 @@ async def camara_votacao(
             v
             for v in compactos
             if (not partido or (v["partido"] or "").upper() == partido.upper())
-            and (not uf or (v["uf"] or "").upper() == uf.upper())
+            and (not sigla_uf or (v["uf"] or "").upper() == sigla_uf)
         ]
         dados["votos"] = sorted(filtrados, key=lambda v: v["nome"] or "")
     return resposta(dados)
@@ -469,7 +499,9 @@ async def camara_votacao(
 async def camara_agenda(
     data_inicio: DataOpcional = None,
     data_fim: DataOpcional = None,
-    id_orgao: Annotated[int | None, Field(description="Só eventos de um órgão (180 = Plenário).")] = None,
+    id_orgao: Annotated[
+        int | None, Field(ge=1, le=MAX_ID, description="Só eventos de um órgão (180 = Plenário).")
+    ] = None,
     limite: Limite = 50,
 ) -> str:
     """Sessões, reuniões de comissão e audiências no período. Padrão: hoje e os próximos 6 dias."""
@@ -482,7 +514,10 @@ async def camara_agenda(
     }
     if id_orgao:
         params["idOrgao"] = id_orgao
-    itens = await camara_lista("/eventos", params, limite=limite + 1)
+    # A Câmara devolve uma linha por evento e órgão e agrupa por evento depois: um pedido de
+    # N itens volta com menos de N eventos (itens=51 trouxe 50 e itens=100, 91). Com limite + 1
+    # o excedente sumia e o corte passava sem aviso. Pede-se uma folga para detectá-lo.
+    itens = await camara_lista("/eventos", params, limite=limite * 3 // 2 + 1)
     dados = [
         {
             "id": e.get("id"),
@@ -500,14 +535,14 @@ async def camara_agenda(
 
 @ferramenta("Detalhe e pauta de evento da Câmara")
 async def camara_evento(
-    id_evento: Annotated[int, Field(description="ID do evento (veja camara_agenda).")],
+    id_evento: Annotated[int, Field(ge=1, le=MAX_ID, description="ID do evento (veja camara_agenda).")],
     incluir_pauta: Annotated[bool, Field(description="Inclui os itens da pauta do evento.")] = True,
 ) -> str:
     """Detalhe de uma sessão ou reunião e os itens da pauta, com proposição e relator."""
     tarefas = [camara().get_evento_detalhe(id_evento)]
     if incluir_pauta:
         tarefas.append(camara_subrecurso(f"/eventos/{id_evento}/pauta"))
-    detalhe, *resto = await asyncio.gather(*tarefas)
+    detalhe, *resto = await juntar(*tarefas)
     dados: dict = {
         "id": detalhe.get("id"),
         "inicio": detalhe.get("dataHoraInicio"),
@@ -538,10 +573,10 @@ async def camara_evento(
     return resposta(dados)
 
 
-@ferramenta("Órgãos e comissões da Câmara")
+@ferramenta("Órgãos e comissões da Câmara", peso=lambda a: 5 if a.get("nome") else 1)
 async def camara_orgaos(
-    sigla: Annotated[str | None, Field(description="Sigla exata. Ex.: 'CCJC'.")] = None,
-    nome: Annotated[str | None, Field(description="Parte do nome. Ex.: 'educação'.")] = None,
+    sigla: Annotated[str | None, Field(max_length=200, description="Sigla exata. Ex.: 'CCJC'.")] = None,
+    nome: Annotated[str | None, Field(max_length=200, description="Parte do nome. Ex.: 'educação'.")] = None,
     cod_tipo: Annotated[
         int | None, Field(description="Tipo de órgão (2 = comissão permanente; veja camara_referencias).")
     ] = None,
@@ -565,14 +600,14 @@ async def camara_orgaos(
 
 @ferramenta("Detalhe e membros de órgão da Câmara")
 async def camara_orgao(
-    id_orgao: Annotated[int, Field(description="ID do órgão (veja camara_orgaos). 180 = Plenário.")],
+    id_orgao: Annotated[int, Field(ge=1, le=MAX_ID, description="ID do órgão (veja camara_orgaos). 180 = Plenário.")],
     incluir_membros: Annotated[bool, Field(description="Inclui os membros atuais do órgão.")] = True,
 ) -> str:
     """Detalhe de uma comissão ou órgão e a composição atual (titulares, suplentes, presidência)."""
     tarefas = [camara().get_orgao_detalhe(id_orgao)]
     if incluir_membros:
         tarefas.append(camara_lista(f"/orgaos/{id_orgao}/membros", limite=600))
-    detalhe, *resto = await asyncio.gather(*tarefas)
+    detalhe, *resto = await juntar(*tarefas)
     dados: dict = {
         "id": detalhe.get("id"),
         "sigla": detalhe.get("sigla"),

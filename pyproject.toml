@@ -1,6 +1,6 @@
 [project]
 name = "congresso-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "Servidor MCP com dados abertos da Câmara dos Deputados e do Senado Federal"
 readme = "README.md"
 license = "MIT"
@@ -8,7 +8,7 @@ requires-python = ">=3.11"
 authors = [{ name = "olegantonov" }]
 keywords = ["mcp", "model-context-protocol", "congresso", "camara", "senado", "dados-abertos", "brasil"]
 dependencies = [
-    "mcp==2.3.0",
+    "mcp==2.4.1",
     "camara-deputados>=1.1.1",
     "senado-federal>=1.1.0",
 ]
@@ -31,11 +31,12 @@ include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING
 packages = ["src/congresso_mcp"]
 
 [dependency-groups]
-dev = ["pytest==9.0.2", "ruff==0.14.10"]
+dev = ["pytest==9.0.3", "ruff==0.14.10"]
 
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+extend-exclude = ["marca"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

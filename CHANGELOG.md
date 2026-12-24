@@ -1,5 +1,25 @@
 # Mudanças
 
+## 0.1.2 (2026-12-24)
+
+O projeto passa a se chamar Congresso Aberto. O pacote continua `congresso-mcp`.
+
+- Privacidade: o servidor não grava mais em log as pesquisas nem o IP de quem consulta.
+- `camara_despesas_deputado`: com mais de 3.000 documentos no período, a ferramenta pede um mês por vez. Antes, a soma
+  podia sair parcial.
+- Um CPF completado com zeros não aparece mais como se fosse CNPJ.
+- `senado_contratos`: busca sem resultado devolve lista vazia, e não erro.
+- `camara_votacoes`: a busca de um único dia voltava vazia, porque a Câmara não inclui a data final. Agora inclui.
+- `camara_agenda`: quando há mais eventos que o limite, a resposta avisa. Antes, o corte passava sem aviso.
+- `camara_pesquisar_proposicoes`: períodos de mais de 3 meses, que a Câmara recusa, são explicados no erro.
+- UF inexistente devolve erro, e não uma lista vazia.
+- Modo HTTP: há limites de uso, somados entre todos os clientes e ajustáveis por variável de ambiente. O excesso volta
+  como aviso da ferramenta.
+- Modo HTTP: `--host 0.0.0.0` agora exige `--allowed-host` com o nome do servidor.
+- Segurança: os identificadores são validados, e o servidor só se conecta aos três endereços de dados abertos da Câmara
+  e do Senado. O SDK `mcp` foi atualizado para a 2.4.1.
+- Título e ícone próprios, e páginas de documentação, privacidade, termos e suporte (opção `--site`).
+
 ## 0.1.1 (2026-12-23)
 
 Corrige valores e buscas errados. Atualize se você usa a 0.1.0.

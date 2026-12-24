@@ -76,9 +76,9 @@ def _vinculo(sigla: str, numero: int, ano: int, senado_dados: dict) -> bool:
 
 @ferramenta("Acompanhar proposição nas duas Casas")
 async def congresso_acompanhar_proposicao(
-    sigla: Annotated[str, Field(description="Tipo da proposição. Ex.: 'PL', 'PEC', 'PLP', 'MPV'.")],
-    numero: Annotated[int, Field(description="Número. Ex.: 2338.")],
-    ano: Annotated[int, Field(description="Ano. Ex.: 2023.")],
+    sigla: Annotated[str, Field(max_length=20, description="Tipo da proposição. Ex.: 'PL', 'PEC', 'PLP', 'MPV'.")],
+    numero: Annotated[int, Field(ge=1, le=2_000_000_000, description="Número. Ex.: 167.")],
+    ano: Annotated[int, Field(ge=1, le=2_000_000_000, description="Ano. Ex.: 2024.")],
 ) -> str:
     """Mostra onde uma proposição está na Câmara e no Senado, lado a lado.
 

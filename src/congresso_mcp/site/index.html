@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congresso Aberto: Câmara e Senado no assistente de IA</title>
+<meta name="description" content="Siga a mesma proposição na Câmara e no Senado e consulte votações, agenda, comissões e cota parlamentar. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<link rel="canonical" href="https://congresso-mcp.danielmarques.org/">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/icone-512.png">
+<meta name="theme-color" content="#f7f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1b1f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://congresso-mcp.danielmarques.org/">
+<meta property="og:title" content="Congresso Aberto">
+<meta property="og:description" content="Câmara e Senado no assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<meta property="og:image" content="https://congresso-mcp.danielmarques.org/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Congresso Aberto. Câmara e Senado no assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o texto</a>
+
+<header class="topo">
+  <a class="marca" href="/"><img src="/icone.svg" width="40" height="40" alt=""><span>Congresso Aberto</span></a>
+  <p class="independencia">Projeto independente, sem vínculo com a Câmara ou o Senado</p>
+  <nav aria-label="Páginas">
+    <ul>
+      <li><a href="/" aria-current="page">Início</a></li>
+      <li><a href="/privacidade">Privacidade</a></li>
+      <li><a href="/termos">Termos</a></li>
+      <li><a href="/suporte">Suporte</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <div class="chamada">
+    <h1>Pergunte onde está um projeto e veja a situação nas duas Casas</h1>
+    <p class="resumo">O Congresso Aberto consulta os dados abertos publicados pela Câmara e pelo Senado, dentro do seu assistente de IA, e mostra a página de cada Casa para conferir.</p>
+    <pre class="endereco"><code>https://congresso-mcp.danielmarques.org/mcp</code></pre>
+    <p>O uso é gratuito, sem chave e sem cadastro. O conector só consulta e não altera nada. <a href="#english" lang="en" hreflang="en">Summary in English</a></p>
+  </div>
+
+  <section class="bloco" id="o-que-faz">
+    <h2>O que ele faz</h2>
+    <ul>
+      <li>Segue a mesma proposição na Câmara e no Senado e confere se os registros são do mesmo projeto. Quando não consegue confirmar, avisa.</li>
+      <li>Mostra o que foi votado e com qual placar. Na Câmara, traz também o voto por partido.</li>
+      <li>Traz agenda, pauta, comissões e discursos.</li>
+      <li>Soma a cota parlamentar (CEAP, verba para gastos como passagem, escritório e divulgação) por tipo de despesa e por fornecedor.</li>
+      <li>Corrige o sinal da cota da Câmara, que publica o valor líquido com sinal trocado na maioria das despesas.</li>
+    </ul>
+  </section>
+
+  <section class="bloco" id="conectar">
+    <h2>Conectar</h2>
+    <p>Todos os programas abaixo usam o mesmo endereço. Os nomes dos botões foram conferidos em 24 de dezembro de 2026 e podem aparecer em português na sua tela.</p>
+
+    <h3>No Claude</h3>
+    <ol class="passos">
+      <li>Abra a <a href="https://claude.ai/customize/connectors">página de conectores</a>.</li>
+      <li>Escolha <strong lang="en">Add</strong> e depois <strong lang="en">Add custom connector</strong>.</li>
+      <li>Cole o endereço <code>https://congresso-mcp.danielmarques.org/mcp</code> e clique em <strong lang="en">Continue</strong>.</li>
+      <li>No nome, escreva Congresso Aberto. Na forma de entrada, fique com <strong lang="en">No sign-in</strong>. Clique em <strong lang="en">Add</strong>.</li>
+      <li>Em uma conversa, faça uma das <a href="#perguntas">perguntas de exemplo</a>.</li>
+    </ol>
+    <p>O plano gratuito aceita um conector personalizado. Nos planos Team e Enterprise, o proprietário da organização adiciona o conector para todos. Detalhes na <a href="https://claude.com/docs/connectors/custom/add-unlisted" hreflang="en">documentação do Claude</a>.</p>
+
+    <h3>No ChatGPT</h3>
+    <ol class="passos">
+      <li>No navegador, abra <a href="https://chatgpt.com/plugins">Plugins</a>. No aplicativo de celular essa opção não existe.</li>
+      <li>Clique no botão de mais e escolha <strong lang="en">Add custom MCP server</strong>.</li>
+      <li>Escreva o nome Congresso Aberto e, em <strong lang="en">Connection</strong>, cole o endereço <code>https://congresso-mcp.danielmarques.org/mcp</code>.</li>
+      <li>Escolha a opção sem autenticação, leia o aviso de risco e marque <strong lang="en">I understand and want to continue</strong>.</li>
+      <li>Clique em <strong lang="en">Create as a plugin</strong> e instale o plugin criado.</li>
+      <li>Em uma conversa nova, digite <kbd>@</kbd> e escolha Congresso Aberto.</li>
+    </ol>
+    <p>Em 24/12/2026, a OpenAI oferece essa opção nos planos Business, Enterprise e Edu, só no navegador e conforme as regras da organização. Detalhes na <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" hreflang="en">ajuda da OpenAI</a>.</p>
+
+    <h3>No Claude Code</h3>
+    <pre><code>claude mcp add --transport http --scope user congresso-aberto https://congresso-mcp.danielmarques.org/mcp</code></pre>
+
+    <h3>No Codex</h3>
+    <pre><code>codex mcp add congresso-aberto --url https://congresso-mcp.danielmarques.org/mcp</code></pre>
+
+    <h3>No Cursor</h3>
+    <p>Em <code>~/.cursor/mcp.json</code>:</p>
+    <pre><code>{
+  "mcpServers": {
+    "congresso-aberto": {
+      "url": "https://congresso-mcp.danielmarques.org/mcp"
+    }
+  }
+}</code></pre>
+
+    <h3>No VS Code</h3>
+    <p>Em <code>.vscode/mcp.json</code>:</p>
+    <pre><code>{
+  "servers": {
+    "congresso-aberto": {
+      "type": "http",
+      "url": "https://congresso-mcp.danielmarques.org/mcp"
+    }
+  }
+}</code></pre>
+
+    <h3>Em outro programa</h3>
+    <p>Qualquer cliente compatível com o protocolo MCP serve. Use o transporte Streamable HTTP, sem autenticação.</p>
+
+    <h3>No seu computador</h3>
+    <p>O mesmo servidor roda na sua máquina, com o <a href="https://docs.astral.sh/uv/getting-started/installation/" hreflang="en">uv</a> instalado:</p>
+    <pre><code>uvx congresso-mcp</code></pre>
+    <p>Assim as consultas saem do seu computador direto para a Câmara e o Senado, sem passar por este endereço público. A configuração de cada programa está no <a href="https://github.com/olegantonov/congresso-mcp#readme">README</a>.</p>
+  </section>
+
+  <section class="bloco" id="perguntas">
+    <h2>Perguntas de exemplo</h2>
+    <p>Testadas em 24 de dezembro de 2026.</p>
+    <ul class="perguntas">
+      <li><strong>O que aconteceu com o PLP 167/2024 na Câmara e no Senado?</strong><p>Consulta as duas Casas e confirma que os registros são do mesmo projeto. Ele virou a Lei Complementar 216/2025.</p></li>
+      <li><strong>Como cada partido votou no PLP 167/2024 no Plenário da Câmara?</strong><p>Traz o placar por partido da votação de 25 de fevereiro de 2025: 399 votos Sim e nenhum Não.</p></li>
+      <li><strong>Quais projetos de lei apresentados em 2026 tratam de reciclagem, na Câmara e no Senado?</strong><p>Busca pela palavra nas duas Casas. Pode trazer projeto de outro tema que cite o termo.</p></li>
+      <li><strong>Quanto o Senado reembolsou pela cota parlamentar em 2025? Só o total.</strong><p>Soma os lançamentos do ano publicados pelo Senado.</p></li>
+      <li><strong>Quais reuniões a Câmara e o Senado marcaram para a semana de 7 a 11 de dezembro de 2026?</strong><p>Lista sessões do Plenário e reuniões de comissão das duas Casas.</p></li>
+    </ul>
+    <p>Para a cota de um deputado, troque o colchete pelo nome: “Quanto [nome do deputado] gastou da cota em 2026, por tipo de despesa?”</p>
+  </section>
+
+  <section class="bloco" id="ferramentas">
+    <h2>O que ele cobre</h2>
+    <p>São 26 ferramentas, todas somente leitura. O assistente escolhe qual usar a partir da sua pergunta.</p>
+    <h3>As duas Casas</h3>
+    <div class="tabela" role="region" aria-label="Ferramenta das duas Casas" tabindex="0">
+      <table>
+        <caption>1 ferramenta</caption>
+        <thead><tr><th scope="col">Nome</th><th scope="col">O que faz</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>congresso_<wbr>acompanhar_<wbr>proposicao</code></th><td>Procura a mesma proposição na Câmara e no Senado, compara a situação e diz se o vínculo entre os registros foi confirmado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Câmara dos Deputados</h3>
+    <div class="tabela" role="region" aria-label="Ferramentas da Câmara dos Deputados" tabindex="0">
+      <table>
+        <caption>13 ferramentas</caption>
+        <thead><tr><th scope="col">Nome</th><th scope="col">O que faz</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>camara_<wbr>buscar_<wbr>deputados</code></th><td>Busca deputados por nome, UF, partido ou legislatura.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>deputado</code></th><td>Perfil do deputado e, se pedido, comissões, frentes, ocupações e profissões.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>despesas_<wbr>deputado</code></th><td>Cota parlamentar somada por tipo e fornecedor, com as maiores despesas.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>discursos_<wbr>deputado</code></th><td>Discursos no período, com a transcrição encurtada.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>pesquisar_<wbr>proposicoes</code></th><td>Pesquisa projetos de lei, PECs, medidas provisórias e requerimentos.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>proposicao</code></th><td>Situação, autores, tramitação e votações de uma proposição.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>votacoes</code></th><td>Votações do período, no Plenário ou nas comissões.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>votacao</code></th><td>Placar geral e por partido, orientação das bancadas e votos nominais.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>agenda</code></th><td>Sessões, reuniões e audiências do período.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>evento</code></th><td>Detalhe de uma sessão ou reunião e os itens da pauta.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>orgaos</code></th><td>Encontra comissões e outros órgãos.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>orgao</code></th><td>Detalhe e composição atual de um órgão.</td></tr>
+          <tr><th scope="row"><code>camara_<wbr>referencias</code></th><td>Códigos usados nos filtros: tipos, situações, temas e UFs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Senado Federal</h3>
+    <div class="tabela" role="region" aria-label="Ferramentas do Senado Federal" tabindex="0">
+      <table>
+        <caption>12 ferramentas</caption>
+        <thead><tr><th scope="col">Nome</th><th scope="col">O que faz</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>senado_<wbr>buscar_<wbr>senadores</code></th><td>Busca senadores por nome, UF, partido ou legislatura.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>senador</code></th><td>Perfil do senador e, se pedido, mandatos, comissões, cargos, autorias, relatorias e votos.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>discursos</code></th><td>Pronunciamentos no período, com resumo e indexação.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>discurso_<wbr>texto</code></th><td>Texto de um pronunciamento.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>pesquisar_<wbr>materias</code></th><td>Pesquisa matérias por sigla, número, ano, autor, assunto ou data.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>materia</code></th><td>Situação, autoria, número na Câmara e últimos passos da tramitação.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>votacoes</code></th><td>Votações do Plenário no período, com placar.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>agenda</code></th><td>Sessões do Plenário e reuniões de comissão.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>comissoes</code></th><td>Lista as comissões, com o código de cada uma.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>comissao</code></th><td>Detalhe, cargos e membros de uma comissão.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>ceap</code></th><td>Cota parlamentar por senador ou total de todos no ano.</td></tr>
+          <tr><th scope="row"><code>senado_<wbr>contratos</code></th><td>Contratos, convênios e atas do Senado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Há ainda três roteiros prontos (prompts): resumo da semana, perfil de parlamentar e acompanhamento de proposição.</p>
+  </section>
+
+  <section class="bloco" id="limites">
+    <h2>Limites conhecidos</h2>
+    <ul>
+      <li>Para projetos anteriores a 2019, o par na outra Casa pode não aparecer, porque o número mudava de uma Casa para a outra.</li>
+      <li>Cada consulta aceita no máximo 90 dias de votações, 31 dias de agenda e um ano de discursos.</li>
+      <li>Sem ano nem datas, a pesquisa de proposições da Câmara cobre os últimos 30 dias.</li>
+      <li>Só com palavra ou autor, a pesquisa do Senado traz apenas o que está em tramitação. Informe tipo, ano ou data para incluir as encerradas.</li>
+      <li>As listas vêm com até 200 itens. Quando há mais, a resposta traz um aviso.</li>
+      <li>A cota da Câmara é consultada por deputado, em anos a partir de 2008. Acima de 3.000 documentos no período, o servidor pede um mês por vez, para não mostrar soma parcial.</li>
+      <li>O endereço público tem limite de uso, somado entre todas as pessoas que o usam.</li>
+      <li>Assembleias estaduais, câmaras municipais, tribunais e eleições ficam de fora.</li>
+    </ul>
+    <div class="aviso"><p>O assistente de IA redige a resposta e pode errar. Antes de publicar ou decidir algo, confira na página da Casa. As respostas são informativas e não substituem orientação jurídica.</p></div>
+  </section>
+
+  <section class="bloco" id="fontes">
+    <h2>Fontes</h2>
+    <p>O servidor consulta as fontes na hora da pergunta e só se conecta a estes três endereços:</p>
+    <ul>
+      <li>Câmara dos Deputados: <a href="https://dadosabertos.camara.leg.br">dadosabertos.camara.leg.br</a></li>
+      <li>Senado Federal, dados legislativos: <a href="https://legis.senado.leg.br/dadosabertos">legis.senado.leg.br/dadosabertos</a></li>
+      <li>Senado Federal, dados administrativos: <a href="https://adm.senado.gov.br/adm-dadosabertos">adm.senado.gov.br/adm-dadosabertos</a></li>
+    </ul>
+    <p>A lista de comissões e a cota do Senado podem ter até uma hora de atraso em relação à fonte, porque ficam em memória por esse tempo.</p>
+  </section>
+
+  <section class="bloco" id="codigo">
+    <h2>Código</h2>
+    <p>O código é aberto, sob a licença MIT, em <a href="https://github.com/olegantonov/congresso-mcp">github.com/olegantonov/congresso-mcp</a>. O pacote se chama <a href="https://pypi.org/project/congresso-mcp/"><code>congresso-mcp</code></a>. Daniel Marques mantém o projeto.</p>
+  </section>
+
+  <section class="bloco" id="problemas">
+    <h2>Problemas comuns</h2>
+    <details class="duvida" open><summary>“Limite de uso do servidor atingido”</summary><p>O limite soma as consultas de todas as pessoas. Espere os segundos indicados na mensagem ou instale o servidor <a href="#conectar">no seu computador</a>.</p></details>
+    <details class="duvida"><summary>“A API oficial não respondeu como esperado” ou a consulta passou de 45 segundos</summary><p>As APIs da Câmara e do Senado às vezes ficam lentas ou fora do ar. Tente de novo em instantes ou peça um período menor.</p></details>
+    <details class="duvida"><summary>A resposta diz que é parcial</summary><p>A lista passou do limite por consulta. Peça um período menor ou um tema mais específico.</p></details>
+    <details class="duvida"><summary>A agenda voltou vazia</summary><p>Pode ser recesso parlamentar, como no fim de dezembro e em janeiro. Tente uma semana com sessão marcada.</p></details>
+    <details class="duvida"><summary>O projeto só apareceu em uma Casa</summary><p>Ele pode ainda não ter chegado à outra, ou ser anterior a 2019 e ter outro número. Peça ao assistente para procurar pelo assunto e pelo ano.</p></details>
+    <p>Não resolveu? Veja a página de <a href="/suporte">suporte</a>.</p>
+  </section>
+
+  <section class="bloco" id="english" lang="en">
+    <h2>Summary in English</h2>
+    <p>Congresso Aberto is an independent project, not affiliated with Brazil's Chamber of Deputies or Federal Senate. It is a personal project of its maintainer, who works at the Senate. The Senate takes no part in it and is not responsible for it. Congresso Aberto is a remote MCP server that lets an AI assistant read the open data both houses publish: bills, roll-call votes, agendas, committees, speeches and parliamentary expense quotas (CEAP).</p>
+    <ul>
+      <li>Endpoint: <code>https://congresso-mcp.danielmarques.org/mcp</code> (Streamable HTTP). No sign-in, no API key, free of charge.</li>
+      <li>26 tools, all read-only: 13 for the Chamber, 12 for the Senate and 1 that matches the same bill in both houses.</li>
+      <li>It adds processing to the raw data: it cross-checks the two houses, corrects the sign of the Chamber's expense values, sums expenses by type and supplier, flags partial results and removes individual taxpayer numbers (CPF) of suppliers.</li>
+      <li>To connect in Claude, open <a href="https://claude.ai/customize/connectors">Connectors</a>, select <strong>Add</strong>, then <strong>Add custom connector</strong>, paste the endpoint and choose <strong>No sign-in</strong>.</li>
+      <li>Try: “What happened to bill PLP 167/2024 in the Chamber and in the Senate?” or “How much did the Senate reimburse under the parliamentary quota in 2025? Total only.”</li>
+      <li>Known limits: 90 days per vote query, 31 days per agenda query, one year per speech query, and a usage limit shared by all users. Bills filed before 2019 may not match across houses. Results come in Portuguese.</li>
+      <li>Troubleshooting: if a tool reports the usage limit or a slow source API, wait a few seconds or ask for a shorter period.</li>
+    </ul>
+    <p>Answers are informational, not legal advice. See <a href="/privacidade#english">privacy</a>, <a href="/termos#english">terms</a> and <a href="/suporte#english">support</a>.</p>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>Congresso Aberto.</strong> Proposições, votações, agenda, comissões e cota parlamentar da Câmara dos Deputados e do Senado Federal, no seu assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado. Projeto pessoal do mantenedor, que trabalha no Senado. O Senado não participa nem responde por ele. Usa dados abertos publicados pelas duas Casas.</p>
+  <ul>
+    <li><a href="https://github.com/olegantonov/congresso-mcp">Código no GitHub</a></li>
+    <li><a href="/privacidade">Privacidade</a></li>
+    <li><a href="/termos">Termos</a></li>
+    <li><a href="/suporte">Suporte</a></li>
+  </ul>
+</footer>
+</body>
+</html>

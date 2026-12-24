@@ -1,9 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.olegantonov/congresso-mcp",
-  "title": "Congresso Nacional do Brasil",
-  "description": "Open data from Brazil's Chamber of Deputies and Federal Senate: bills, votes, agenda and expenses.",
-  "version": "0.1.1",
+  "title": "Congresso Aberto",
+  "description": "Open data from Brazil's Chamber of Deputies and Senate: bills, votes, agenda, expenses. Independent.",
+  "websiteUrl": "https://congresso-mcp.danielmarques.org",
+  "icons": [
+    {
+      "src": "https://congresso-mcp.danielmarques.org/icone-128.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "128x128"
+      ]
+    }
+  ],
+  "version": "0.1.2",
   "repository": {
     "url": "https://github.com/olegantonov/congresso-mcp",
     "source": "github"
@@ -12,10 +22,16 @@
     {
       "registryType": "pypi",
       "identifier": "congresso-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://congresso-mcp.danielmarques.org/mcp"
     }
   ]
 }

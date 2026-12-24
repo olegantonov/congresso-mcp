@@ -1,14 +1,15 @@
 """Ferramentas do Senado Federal (Dados Abertos legislativos e administrativos)."""
 
-import asyncio
 from collections import Counter
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
+from senado_client import SenadoNotFoundError
 
-from .clientes import em_cache, guardar, senado, senado_adm
+from .clientes import ceap_em_cache, em_cache, guardar, senado, senado_adm
+from .concorrencia import juntar
 from .formatar import (
     coletar,
     como_lista,
@@ -22,13 +23,16 @@ from .formatar import (
     recorte,
     resposta,
     somar_por,
+    validar_uf,
 )
 from .registro import Limite, ferramenta
 
 PAGINA_MATERIA = "https://www25.senado.leg.br/web/atividade/materias/-/materia/{}"
 PAGINA_SENADOR = "https://www25.senado.leg.br/web/senadores/senador/-/perfil/{}"
 
-CodigoSenador = Annotated[str, Field(description="Código do senador (veja senado_buscar_senadores). Ex.: '825'.")]
+CodigoSenador = Annotated[
+    str, Field(pattern=r"^\d{1,10}$", description="Código do senador (veja senado_buscar_senadores).")
+]
 DataOpcional = Annotated[date | None, Field(description="Data no formato AAAA-MM-DD.")]
 
 
@@ -64,9 +68,13 @@ def _materia(m: dict | None) -> str | None:
 
 @ferramenta("Buscar senadores")
 async def senado_buscar_senadores(
-    nome: Annotated[str | None, Field(description="Parte do nome, sem diferenciar acentos. Ex.: 'paim'.")] = None,
-    uf: Annotated[str | None, Field(description="Sigla da UF. Ex.: 'RS'.")] = None,
-    partido: Annotated[str | None, Field(description="Sigla do partido. Ex.: 'PT'.")] = None,
+    nome: Annotated[
+        str | None, Field(max_length=200, description="Parte do nome, sem diferenciar acentos. Ex.: 'Silva'.")
+    ] = None,
+    uf: Annotated[str | None, Field(max_length=200, description="Sigla da UF. Ex.: 'RS'.")] = None,
+    partido: Annotated[
+        str | None, Field(max_length=200, description="Sigla do partido, como o Senado publica.")
+    ] = None,
     legislatura: Annotated[
         int | None,
         Field(description="Número da legislatura (57 = 2023 a 2027). Sem ele, vêm os senadores em exercício."),
@@ -77,6 +85,7 @@ async def senado_buscar_senadores(
 
     Devolve o `codigo` usado nas demais ferramentas `senado_*`.
     """
+    sigla_uf = validar_uf(uf) if uf else None
     if legislatura:
         lista = await senado().lista_senadores_legislatura(legislatura, somente_exercicio=False)
     else:
@@ -85,8 +94,8 @@ async def senado_buscar_senadores(
     if nome:
         alvo = normalizar(nome)
         senadores = [s for s in senadores if alvo in normalizar(s["nome"]) or alvo in normalizar(s["nome_completo"])]
-    if uf:
-        senadores = [s for s in senadores if (s["uf"] or "").upper() == uf.upper()]
+    if sigla_uf:
+        senadores = [s for s in senadores if (s["uf"] or "").upper() == sigla_uf]
     if partido:
         senadores = [s for s in senadores if (s["partido"] or "").upper() == partido.upper()]
     senadores.sort(key=lambda s: normalizar(s["nome"]))
@@ -223,7 +232,7 @@ _BUSCA_SECAO = {
 }
 
 
-@ferramenta("Perfil de senador")
+@ferramenta("Perfil de senador", peso=lambda a: 3 if len(a.get("secoes") or []) >= 3 else 1)
 async def senado_senador(
     codigo: CodigoSenador,
     secoes: Annotated[
@@ -238,7 +247,7 @@ async def senado_senador(
     """Perfil de um senador: partido, UF, contatos e, se pedido, mandatos, comissões, autorias e votos."""
     secoes = list(dict.fromkeys(secoes or []))
     cliente = senado()
-    detalhe, *extras = await asyncio.gather(
+    detalhe, *extras = await juntar(
         cliente.get_senador_detalhe(codigo),
         *(getattr(cliente, _BUSCA_SECAO[s])(codigo) for s in secoes),
     )
@@ -289,7 +298,9 @@ async def senado_discursos(
 
 @ferramenta("Íntegra de discurso do Senado")
 async def senado_discurso_texto(
-    codigo_pronunciamento: Annotated[str, Field(description="Código do pronunciamento (veja senado_discursos).")],
+    codigo_pronunciamento: Annotated[
+        str, Field(pattern=r"^\d{1,10}$", description="Código do pronunciamento (veja senado_discursos).")
+    ],
     max_caracteres: Annotated[
         int, Field(ge=500, le=50_000, description="Tamanho máximo do texto devolvido, em caracteres.")
     ] = 20_000,
@@ -330,6 +341,24 @@ def _resumo_processo(p: dict) -> dict:
 
 
 MAX_ANOS_PESQUISA = 10
+CONSULTAS_EM_PARALELO = 3
+
+
+def _peso_pesquisa(a: dict) -> int:
+    """Peso 5 quando a pesquisa precisa de mais de dois períodos de um ano."""
+    if a.get("sigla") and not any(
+        a.get(c) for c in ("numero", "ano", "termo", "autor", "apresentada_desde", "apresentada_ate")
+    ):
+        return 5  # só a sigla: o acervo inteiro do tipo
+    desde = a.get("apresentada_desde")
+    if not desde or any(a.get(c) for c in ("sigla", "numero", "ano", "tramitando")):
+        return 1
+    try:
+        inicio = date.fromisoformat(str(desde))
+        fim = date.fromisoformat(str(a["apresentada_ate"])) if a.get("apresentada_ate") else hoje()
+    except ValueError:
+        return 1
+    return 5 if len(_janelas(inicio, fim)) > 2 else 1
 
 
 def _janelas(inicio: date, fim: date) -> list[tuple[date, date]]:
@@ -376,13 +405,13 @@ def _periodos_da_pesquisa(
     return trechos, cobertura
 
 
-@ferramenta("Pesquisar matérias no Senado")
+@ferramenta("Pesquisar matérias no Senado", peso=_peso_pesquisa)
 async def senado_pesquisar_materias(
-    sigla: Annotated[str | None, Field(description="Tipo: PL, PEC, PLP, MPV, PDL, REQ...")] = None,
-    numero: Annotated[int | None, Field(description="Número da matéria.")] = None,
+    sigla: Annotated[str | None, Field(max_length=200, description="Tipo: PL, PEC, PLP, MPV, PDL, REQ...")] = None,
+    numero: Annotated[int | None, Field(ge=1, le=2_000_000_000, description="Número da matéria.")] = None,
     ano: Annotated[int | None, Field(description="Ano.")] = None,
-    termo: Annotated[str | None, Field(description="Palavras na ementa ou na indexação.")] = None,
-    autor: Annotated[str | None, Field(description="Nome do autor.")] = None,
+    termo: Annotated[str | None, Field(max_length=200, description="Palavras na ementa ou na indexação.")] = None,
+    autor: Annotated[str | None, Field(max_length=200, description="Nome do autor.")] = None,
     tramitando: Annotated[
         bool | None, Field(description="true = só em tramitação; false = só encerradas; vazio = todas.")
     ] = None,
@@ -402,9 +431,9 @@ async def senado_pesquisar_materias(
     periodos, cobertura = _periodos_da_pesquisa(
         apresentada_desde, apresentada_ate, tramitando, filtro_amplo=bool(sigla or numero or ano or tramitando)
     )
-    itens: list[dict] = []
-    for desde, ate in periodos:
-        itens += await senado().pesquisar_processos(
+
+    async def consultar(desde: date | None, ate: date | None) -> list[dict]:
+        return await senado().pesquisar_processos(
             sigla=sigla.upper() if sigla else None,
             numero=str(numero) if numero else None,
             ano=ano,
@@ -415,6 +444,12 @@ async def senado_pesquisar_materias(
             data_inicio_apresentacao=desde.isoformat() if desde else None,
             data_fim_apresentacao=ate.isoformat() if ate else None,
         )
+
+    itens: list[dict] = []
+    for i in range(0, len(periodos), CONSULTAS_EM_PARALELO):
+        grupo = await juntar(*(consultar(d, a) for d, a in periodos[i : i + CONSULTAS_EM_PARALELO]))
+        for parte in grupo:
+            itens += parte
     itens.sort(key=lambda p: p.get("dataApresentacao") or "", reverse=True)
     return resposta({"cobertura": cobertura, **recorte([_resumo_processo(p) for p in itens], limite, total=len(itens))})
 
@@ -493,10 +528,16 @@ def _resumo_detalhe_processo(p: dict) -> dict:
 
 @ferramenta("Detalhe e tramitação de matéria do Senado")
 async def senado_materia(
-    id_processo: Annotated[int | None, Field(description="ID do processo (de senado_pesquisar_materias).")] = None,
-    codigo_materia: Annotated[int | None, Field(description="Código da matéria, o número da página do Senado.")] = None,
-    sigla: Annotated[str | None, Field(description="Tipo, se for buscar por identificação. Ex.: 'PL'.")] = None,
-    numero: Annotated[int | None, Field(description="Número, junto com sigla e ano.")] = None,
+    id_processo: Annotated[
+        int | None, Field(ge=1, le=2_000_000_000, description="ID do processo (de senado_pesquisar_materias).")
+    ] = None,
+    codigo_materia: Annotated[
+        int | None, Field(ge=1, le=2_000_000_000, description="Código da matéria, o número da página do Senado.")
+    ] = None,
+    sigla: Annotated[
+        str | None, Field(max_length=200, description="Tipo, se for buscar por identificação. Ex.: 'PL'.")
+    ] = None,
+    numero: Annotated[int | None, Field(ge=1, le=2_000_000_000, description="Número, junto com sigla e ano.")] = None,
     ano: Annotated[int | None, Field(description="Ano, junto com sigla e número.")] = None,
     max_eventos: Annotated[int, Field(ge=1, le=100, description="Quantos passos recentes da tramitação listar.")] = 15,
 ) -> str:
@@ -556,7 +597,7 @@ async def senado_votacoes(
 
 async def _agenda_plenario(inicio: date, fim: date) -> list[dict]:
     meses = sorted({(d.year, d.month) for d in (inicio + timedelta(days=i) for i in range((fim - inicio).days + 1))})
-    respostas = await asyncio.gather(*(senado()._get(f"/plenario/agenda/mes/{a}{m:02d}01.json") for a, m in meses))
+    respostas = await juntar(*(senado()._get(f"/plenario/agenda/mes/{a}{m:02d}01.json") for a, m in meses))
     sessoes = []
     for bruto in respostas:
         for s in como_lista(pegar(bruto, "AgendaPlenario", "Sessoes", "Sessao")):
@@ -622,7 +663,7 @@ async def senado_agenda(
         tarefas["plenario"] = _agenda_plenario(inicio, fim)
     if tipo in ("comissoes", "ambos"):
         tarefas["comissoes"] = _agenda_comissoes(inicio, fim)
-    resultados = await asyncio.gather(*tarefas.values())
+    resultados = await juntar(*tarefas.values())
     for chave, itens in zip(tarefas, resultados, strict=True):
         dados[chave] = recorte(itens, limite, total=len(itens))
     return resposta(dados)
@@ -653,7 +694,7 @@ async def senado_comissoes(
     tipo: Annotated[
         Literal["permanente", "temporaria", "cpi"], Field(description="Permanentes, temporárias ou CPIs.")
     ] = "permanente",
-    termo: Annotated[str | None, Field(description="Filtra por parte do nome ou da sigla.")] = None,
+    termo: Annotated[str | None, Field(max_length=200, description="Filtra por parte do nome ou da sigla.")] = None,
 ) -> str:
     """Lista comissões do Senado com o `codigo` usado em `senado_comissao`."""
     lista = await _comissoes(tipo)
@@ -665,15 +706,19 @@ async def senado_comissoes(
 
 @ferramenta("Detalhe e membros de comissão do Senado")
 async def senado_comissao(
-    codigo: Annotated[int | None, Field(description="Código da comissão (veja senado_comissoes).")] = None,
-    sigla: Annotated[str | None, Field(description="Sigla, se não souber o código. Ex.: 'CAE'.")] = None,
+    codigo: Annotated[
+        int | None, Field(ge=1, le=2_000_000_000, description="Código da comissão (veja senado_comissoes).")
+    ] = None,
+    sigla: Annotated[
+        str | None, Field(max_length=200, description="Sigla, se não souber o código. Ex.: 'CAE'.")
+    ] = None,
     incluir_membros: Annotated[bool, Field(description="Inclui titulares e suplentes da comissão.")] = True,
 ) -> str:
     """Detalhe de uma comissão do Senado, cargos (presidente, vice) e membros titulares e suplentes."""
     if not codigo:
         if not sigla:
             raise ToolError("Informe o código ou a sigla da comissão.")
-        listas = await asyncio.gather(*(_comissoes(t) for t in ("permanente", "temporaria", "cpi")))
+        listas = await juntar(*(_comissoes(t) for t in ("permanente", "temporaria", "cpi")))
         achadas = [c for lista in listas for c in lista if (c["sigla"] or "").upper() == sigla.upper()]
         if not achadas:
             raise ToolError(f"Comissão '{sigla}' não encontrada. Use senado_comissoes para ver as siglas.")
@@ -715,26 +760,26 @@ async def senado_comissao(
 
 
 async def _ceap(ano: int) -> list[dict]:
-    chave = ("ceap", ano)
-    if (salvo := em_cache(chave)) is not None:
-        return salvo
-    return guardar(chave, await senado_adm().get_ceap(ano))
+    return await ceap_em_cache(ano, lambda: senado_adm().get_ceap(ano))
 
 
-@ferramenta("Despesas de senadores (CEAP)")
+@ferramenta("Despesas de senadores (CEAP)", peso=5)
 async def senado_ceap(
     nome_senador: Annotated[
-        str | None, Field(description="Parte do nome do senador. Sem ele, devolve o ranking de gastos do ano.")
+        str | None,
+        Field(max_length=200, description="Parte do nome do senador. Sem ele, devolve o total de cada senador no ano."),
     ] = None,
-    ano: Annotated[int | None, Field(description="Ano. Padrão: ano atual.")] = None,
+    ano: Annotated[int | None, Field(ge=2008, le=2100, description="Ano. Padrão: ano atual.")] = None,
     maiores: Annotated[int, Field(ge=0, le=50, description="Quantas despesas individuais mais altas listar.")] = 10,
 ) -> str:
-    """Gastos da cota parlamentar (CEAP) no Senado: por senador ou ranking de todos no ano.
+    """Gastos da cota parlamentar (CEAP) no Senado: de um senador ou o total de cada um no ano.
 
     Valores reembolsados em reais. CPF de fornecedor pessoa física e o detalhamento
     (que pode citar servidores) são omitidos.
     """
     ano = ano or hoje().year
+    if ano > hoje().year:
+        raise ToolError(f"O ano {ano} ainda não tem despesas.")
     todos = await _ceap(ano)
     if not nome_senador:
         ranking = somar_por(todos, "nomeSenador", "valorReembolsado")
@@ -784,18 +829,25 @@ async def senado_ceap(
     )
 
 
-@ferramenta("Contratos do Senado")
+@ferramenta("Contratos do Senado", peso=5)
 async def senado_contratos(
-    fornecedor: Annotated[str | None, Field(description="Parte do nome da empresa.")] = None,
-    cnpj: Annotated[str | None, Field(description="CNPJ com pontuação. Ex.: '00.000.000/0001-00'.")] = None,
+    fornecedor: Annotated[str | None, Field(max_length=200, description="Parte do nome da empresa.")] = None,
+    cnpj: Annotated[
+        str | None, Field(max_length=200, description="CNPJ com pontuação. Ex.: '00.000.000/0001-00'.")
+    ] = None,
     ano: Annotated[int | None, Field(description="Ano do contrato.")] = None,
-    objeto: Annotated[str | None, Field(description="Palavra no objeto do contrato. Ex.: 'limpeza'.")] = None,
+    objeto: Annotated[
+        str | None, Field(max_length=200, description="Palavra no objeto do contrato. Ex.: 'limpeza'.")
+    ] = None,
     limite: Limite = 20,
 ) -> str:
     """Contratos, convênios e atas do Senado Federal, do mais recente ao mais antigo."""
     if not any([fornecedor, cnpj, ano, objeto]):
         raise ToolError("Informe ao menos um filtro: fornecedor, cnpj, ano ou objeto.")
-    itens = await senado_adm().get_contratos(fornecedor=fornecedor, cnpj=cnpj, ano=ano, objeto=objeto)
+    try:
+        itens = await senado_adm().get_contratos(fornecedor=fornecedor, cnpj=cnpj, ano=ano, objeto=objeto)
+    except SenadoNotFoundError:
+        itens = []  # a API administrativa responde 404 quando nada casa com o filtro
     itens.sort(key=lambda c: c.get("data_assinatura") or "", reverse=True)
     dados = [
         {

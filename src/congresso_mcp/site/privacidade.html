@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidade | Congresso Aberto</title>
+<meta name="description" content="O que o Congresso Aberto recebe, para quem envia e o que não grava. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<link rel="canonical" href="https://congresso-mcp.danielmarques.org/privacidade">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/icone-512.png">
+<meta name="theme-color" content="#f7f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1b1f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://congresso-mcp.danielmarques.org/privacidade">
+<meta property="og:title" content="Privacidade do Congresso Aberto">
+<meta property="og:description" content="Câmara e Senado no assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<meta property="og:image" content="https://congresso-mcp.danielmarques.org/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Congresso Aberto. Câmara e Senado no assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o texto</a>
+
+<header class="topo">
+  <a class="marca" href="/"><img src="/icone.svg" width="40" height="40" alt=""><span>Congresso Aberto</span></a>
+  <p class="independencia">Projeto independente, sem vínculo com a Câmara ou o Senado</p>
+  <nav aria-label="Páginas">
+    <ul>
+      <li><a href="/">Início</a></li>
+      <li><a href="/privacidade" aria-current="page">Privacidade</a></li>
+      <li><a href="/termos">Termos</a></li>
+      <li><a href="/suporte">Suporte</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <div class="titulo">
+    <h1>Privacidade</h1>
+    <p class="data">Em vigor desde 24 de dezembro de 2026, a partir da versão 0.1.2</p>
+  </div>
+
+  <section class="bloco" id="resumo">
+    <h2>Resumo</h2>
+    <p>O Congresso Aberto recebe os parâmetros da consulta, busca os dados na Câmara e no Senado e devolve a resposta. Não pede cadastro e não grava as consultas nem as respostas.</p>
+    <p>Esta política vale para o endereço público <code>https://congresso-mcp.danielmarques.org/mcp</code> e para as páginas deste site. <a href="#english" lang="en" hreflang="en">Summary in English</a></p>
+  </section>
+
+  <section class="bloco" id="responsavel">
+    <h2>Quem é o responsável</h2>
+    <p>O controlador, nos termos da Lei Geral de Proteção de Dados (LGPD, <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">Lei 13.709/2018</a>), é Daniel Marques, mantenedor do projeto. O canal de contato está no <a href="#contato">fim desta página</a>.</p>
+    <p>Base legal: legítimo interesse em responder ao pedido que você fez e em proteger o serviço (LGPD, art. 7º, IX). Os dados de parlamentares e fornecedores são publicados pelas Casas e usados com a mesma finalidade de transparência (art. 7º, § 3º).</p>
+  </section>
+
+  <section class="bloco" id="dados">
+    <h2>O que é tratado</h2>
+    <div class="tabela" role="region" aria-label="Dados tratados, finalidade e prazo" tabindex="0">
+      <table>
+        <caption>Dados que passam pelo endereço público</caption>
+        <thead><tr><th scope="col">Dado</th><th scope="col">Para quê</th><th scope="col">Por quanto tempo</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Parâmetros da consulta: número de projeto, palavra pesquisada, nome de parlamentar, datas</th><td>Buscar os dados e montar a resposta</td><td>Só enquanto a resposta é montada</td></tr>
+          <tr><th scope="row">Resposta, com dados publicados pelas duas Casas</th><td>Entregar o resultado ao seu assistente</td><td>Só enquanto a resposta é enviada</td></tr>
+          <tr><th scope="row">Dados de conexão, como IP e nome do programa usado</th><td>Levar o tráfego até o servidor e protegê-lo</td><td>O servidor não grava. A Cloudflare segue a política dela</td></tr>
+          <tr><th scope="row">Saldo de chamadas, sem identificar ninguém</th><td>Aplicar o limite de uso, que é um só para todos</td><td>Fica em memória e se perde quando o servidor reinicia</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>O servidor recebe só o que o assistente envia à ferramenta. Ele não lê a conversa, o histórico nem os seus arquivos. Evite escrever dado pessoal que a consulta não precisa.</p>
+    <p>Para parar o tratamento, remova o conector do assistente ou <a href="#local">use o pacote no seu computador</a>.</p>
+  </section>
+
+  <section class="bloco" id="nao-gravado">
+    <h2>O que não é gravado</h2>
+    <p>Desde a versão 0.1.2, o servidor não grava em arquivo nem em registro técnico (log):</p>
+    <ul>
+      <li>o texto das consultas e das respostas;</li>
+      <li>o IP, os cabeçalhos da conexão e identificadores de sessão.</li>
+    </ul>
+    <p>Até a versão 0.1.1, o registro técnico incluía os termos pesquisados e o IP da conexão. Esses registros antigos saem do servidor pela rotação automática, até 31 de janeiro de 2027.</p>
+    <p>O serviço não tem conta de usuário nem anúncio, não vende dados e não monta perfil de quem consulta. Estas páginas não usam cookies, scripts nem medição de audiência.</p>
+  </section>
+
+  <section class="bloco" id="memoria">
+    <h2>O que fica em memória</h2>
+    <p>Duas listas públicas ficam em memória para poupar as APIs: as comissões do Senado e os lançamentos da cota parlamentar do Senado, de até três anos. O servidor usa a mesma cópia por até uma hora e depois consulta a fonte de novo. As listas não registram quem perguntou.</p>
+  </section>
+
+  <section class="bloco" id="compartilhamento">
+    <h2>Para quem os dados vão</h2>
+    <h3>Câmara e Senado</h3>
+    <p>Os termos da busca seguem para as APIs públicas da <a href="https://dadosabertos.camara.leg.br">Câmara</a> e do Senado (<a href="https://legis.senado.leg.br/dadosabertos">legislativa</a> e <a href="https://adm.senado.gov.br/adm-dadosabertos">administrativa</a>), conforme a pergunta. As Casas recebem o IP do servidor do projeto, não o seu.</p>
+    <h3>Cloudflare</h3>
+    <p>Todo o tráfego do endereço público passa pela rede da Cloudflare, que trata o IP e o conteúdo em trânsito conforme a <a href="https://www.cloudflare.com/privacypolicy/" hreflang="en">política de privacidade dela</a>. O painel da Cloudflare pode mostrar ao mantenedor números de tráfego e eventos de segurança, inclusive com IP.</p>
+    <h3>Seu assistente de IA</h3>
+    <p>A conversa fica com a empresa do assistente que você usa, como a Anthropic ou a OpenAI, sob a política dela. Se o conector estiver em um diretório dessas empresas, elas podem mostrar ao mantenedor números agregados de uso.</p>
+    <p>A Cloudflare e a empresa do assistente podem tratar dados fora do Brasil.</p>
+    <h3>De quem é o IP</h3>
+    <p>Quando o assistente se conecta pelos servidores da empresa, como faz o Claude na web, chega o IP da empresa. Quando o programa se conecta do seu computador, chega o seu.</p>
+  </section>
+
+  <section class="bloco" id="nomes">
+    <h2>Nomes que aparecem nas respostas</h2>
+    <p>As respostas trazem dados que as Casas publicam: nome, partido, votos, discursos e despesas de parlamentares, além de nomes de fornecedores, inclusive pessoas físicas.</p>
+    <p>O servidor omite o CPF desses fornecedores e o detalhamento livre da cota do Senado, que pode citar servidores. Discursos, ementas e outros textos saem como a Casa publicou.</p>
+    <p>Se um dado seu aparece errado, peça a correção à Casa que o publicou. O projeto não mantém base própria e passa a mostrar o dado corrigido quando a fonte muda.</p>
+  </section>
+
+  <section class="bloco" id="direitos">
+    <h2>Seus direitos</h2>
+    <p>O art. 18 da LGPD dá a você, entre outros, o direito de:</p>
+    <ul>
+      <li>confirmar se há tratamento e acessar os seus dados;</li>
+      <li>corrigir dados incompletos, inexatos ou desatualizados;</li>
+      <li>pedir anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados fora da lei;</li>
+      <li>pedir a portabilidade dos dados;</li>
+      <li>saber com quem os dados foram compartilhados;</li>
+      <li>opor-se ao tratamento feito sem consentimento, se ele descumprir a lei;</li>
+      <li>revogar o consentimento, quando ele for a base do tratamento.</li>
+    </ul>
+    <p>O pedido é gratuito. Como o servidor não guarda consultas nem identifica quem perguntou, é provável que não haja dado seu para localizar, e a resposta dirá isso.</p>
+    <p>Você também pode levar o caso à <a href="https://www.gov.br/anpd">Agência Nacional de Proteção de Dados (ANPD)</a>.</p>
+  </section>
+
+  <section class="bloco" id="local">
+    <h2>Uso no seu computador</h2>
+    <p>Quem instala o pacote <code>congresso-mcp</code> não passa pelo endereço público. As consultas saem do computador direto para as APIs da Câmara e do Senado, que recebem o IP da sua conexão.</p>
+  </section>
+
+  <section class="bloco" id="contato">
+    <h2>Contato</h2>
+    <ul>
+      <li>Pedido sobre dados pessoais: escreva para <!--email_off--><a href="mailto:congresso@danielmarques.org">congresso@danielmarques.org</a><!--/email_off-->. Se preferir, use o <a href="https://github.com/olegantonov/congresso-mcp/security/advisories/new">relato privado no GitHub</a>, que só você e o mantenedor leem.</li>
+      <li>Dúvida geral sobre esta política: use o mesmo e-mail ou <a href="https://github.com/olegantonov/congresso-mcp/issues">abra uma Issue</a>. As Issues são públicas, então não escreva dado pessoal nelas.</li>
+    </ul>
+    <p>O e-mail do projeto é hospedado pelo Google. A mensagem fica guardada enquanto for preciso para responder e comprovar o atendimento. O GitHub pede uma conta gratuita e segue a política dele.</p>
+  </section>
+
+  <section class="bloco" id="mudancas">
+    <h2>Mudanças nesta política</h2>
+    <p>Toda mudança sai nesta página, com nova data, e fica no <a href="https://github.com/olegantonov/congresso-mcp/commits/main/src/congresso_mcp/site/privacidade.html">histórico do repositório</a>.</p>
+  </section>
+
+  <section class="bloco" id="english" lang="en">
+    <h2>Summary in English</h2>
+    <p>Data controller: Daniel Marques, maintainer of the project. This policy covers the public endpoint <code>https://congresso-mcp.danielmarques.org/mcp</code> and this website, from version 0.1.2 on.</p>
+    <ul>
+      <li><strong>Collection and use.</strong> The server receives only the parameters your assistant sends to a tool, such as a bill number, a search term or a legislator's name. It uses them to fetch and return the answer. It does not read your conversation, history or files.</li>
+      <li><strong>Legal basis and control.</strong> Legitimate interest in answering your request and protecting the service (LGPD, article 7, IX). To stop, remove the connector from your assistant or run the package on your own computer.</li>
+      <li><strong>Storage and retention.</strong> Parameters and answers exist only while the answer is being produced. The server does not write queries, answers, IP addresses, headers or session identifiers to files or logs. Up to version 0.1.1, technical logs included search terms and the connecting IP address; those old logs are removed by automatic rotation by January 31, 2027. Two public lists (Senate committees and Senate expense records) are reused from memory for up to one hour.</li>
+      <li><strong>Third parties.</strong> Search terms go to the public APIs of the Chamber of Deputies and the Senate, which see the server's IP address, not yours. All traffic to the public endpoint goes through Cloudflare, which processes IP addresses and content in transit under its own policy, and whose dashboard may show the maintainer traffic figures and security events, including IP addresses. Your AI assistant has its own privacy policy. Assistant directories may show the maintainer aggregate usage figures. Cloudflare and the assistant provider may process data outside Brazil.</li>
+      <li><strong>Personal data in answers.</strong> Answers include names that both houses already publish, such as legislators and suppliers. Individual taxpayer numbers (CPF) of suppliers are removed.</li>
+      <li><strong>No accounts, ads, cookies, sale of data or profiling.</strong></li>
+      <li><strong>Your rights.</strong> Under Brazil's data protection law (LGPD, Law 13,709/2018, article 18), you may ask for confirmation, access, correction, deletion and information on sharing, or object to unlawful processing, free of charge. You may also contact the national authority, ANPD.</li>
+      <li><strong>Contact.</strong> Personal data requests: <!--email_off--><a href="mailto:congresso@danielmarques.org">congresso@danielmarques.org</a><!--/email_off--> or a <a href="https://github.com/olegantonov/congresso-mcp/security/advisories/new">private report on GitHub</a>. General questions: the same address or <a href="https://github.com/olegantonov/congresso-mcp/issues">public Issues</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>Congresso Aberto.</strong> Proposições, votações, agenda, comissões e cota parlamentar da Câmara dos Deputados e do Senado Federal, no seu assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado. Projeto pessoal do mantenedor, que trabalha no Senado. O Senado não participa nem responde por ele. Usa dados abertos publicados pelas duas Casas.</p>
+  <ul>
+    <li><a href="https://github.com/olegantonov/congresso-mcp">Código no GitHub</a></li>
+    <li><a href="/privacidade">Privacidade</a></li>
+    <li><a href="/termos">Termos</a></li>
+    <li><a href="/suporte">Suporte</a></li>
+  </ul>
+</footer>
+</body>
+</html>

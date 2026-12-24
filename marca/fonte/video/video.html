@@ -1,0 +1,142 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Congresso Aberto, vídeo</title>
+<style>
+@font-face{font-family:LF;src:url(../LibreFranklin-VF.ttf);font-weight:100 900}
+:root{--grafite:#1E1B1F;--papel:#F7F6F4;--ameixa:#76446F;--lilas:#D6AECF;--cinza:#5F5A62;--campo:#ECE9EC;--lilasclaro:#EBDCE8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000}
+#palco{position:relative;overflow:hidden;background:var(--papel);color:var(--grafite);font-family:LF;font-weight:400;font-kerning:normal}
+.h{width:1920px;height:1080px}.v{width:1080px;height:1350px}
+#palco>*{position:absolute}
+#faixa{left:0;width:100%;background:var(--ameixa)}
+#traco{left:0;width:100%;background:var(--lilas)}
+#pulso{height:12px;background:var(--lilas);width:26%}
+.n{font-weight:600;letter-spacing:-.022em;line-height:.98;color:var(--papel)}
+.cl{color:var(--papel)}.av{color:var(--lilasclaro)}
+.rot{font-weight:500;color:var(--ameixa)}
+.q{font-weight:600;letter-spacing:-.018em;line-height:1.12;text-wrap:balance}
+.nota,.font,.ilu{color:var(--cinza)}
+.casa{font-weight:600}
+.casa i{font-style:normal;font-weight:400;color:var(--cinza)}
+.gr{font-weight:600;letter-spacing:-.025em;line-height:1}
+.gr small{font-size:.42em;letter-spacing:-.01em}
+.gr .nao{margin-left:.16em;color:var(--cinza);font-weight:500}
+.sit{text-wrap:balance;font-weight:600;letter-spacing:-.015em;line-height:1.12}
+.sub{color:var(--cinza);line-height:1.3}
+.marcas{display:grid}
+.marcas b{background:var(--ameixa)}
+.lin{display:flex;align-items:baseline;border-top:2px solid #CFC9D0}
+.lin b{font-weight:600}
+.end{background:var(--campo);font-weight:600;letter-spacing:-.005em;white-space:nowrap}
+.vin{font-weight:500}
+/* 16:9 */
+.h .n{left:120px;top:170px;font-size:148px}
+.h .msg{left:120px;top:624px;width:1130px;font-size:56px;font-weight:500;line-height:1.18;letter-spacing:-.01em}
+.h .av{left:120px;top:900px;font-size:36px}
+.h .url{left:120px;top:738px;font-size:56px;font-weight:600;letter-spacing:-.01em}
+.h .rot{left:120px;top:92px;font-size:34px}
+.h .q{left:120px;top:142px;width:1560px;font-size:76px}
+.h .nota{left:120px;top:338px;font-size:34px}
+.h .a{left:120px;top:502px;width:800px}.h .b{left:1000px;top:502px;width:800px}
+.h .casa{font-size:36px}
+.h .sit{font-size:66px;margin-top:26px}.h .sub{font-size:36px;margin-top:20px}
+.h .gr{font-size:160px;margin-top:24px}
+.h .marcas{width:798px;height:112px;margin-top:30px}
+.h .lin{font-size:36px;padding:11px 0 10px}.h .lin b{width:84px}.h .gr+.lin{margin-top:26px}
+.h .vin{left:120px;top:842px;font-size:40px}
+.h .font{left:120px;top:986px;font-size:30px}.h .ilu{right:120px;top:94px;font-size:30px}.h .sov{display:none}
+.h .r1{left:120px;top:512px;font-size:36px}.h .e1{left:120px;top:570px;font-size:64px;padding:18px 32px 20px}
+.h .r2{left:120px;top:762px;font-size:36px}.h .e2{left:120px;top:820px;font-size:64px;padding:18px 32px 20px}
+/* 4:5 */
+.v .n{left:72px;top:92px;font-size:168px}
+.v .msg{left:72px;top:868px;width:936px;font-size:64px;font-weight:500;line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
+.v .av{left:72px;top:1176px;width:936px;font-size:40px;line-height:1.28;text-wrap:balance}
+.v .url{left:72px;top:1052px;font-size:52px;font-weight:600;letter-spacing:-.01em}
+.v .rot{left:72px;top:64px;font-size:40px}
+.v .q{left:72px;top:118px;width:936px;font-size:70px}
+.v .nota{left:72px;top:372px;width:900px;font-size:38px;line-height:1.25;text-wrap:balance}
+.v .a{left:72px;top:548px;width:936px}.v .b{left:72px;top:868px;width:936px}
+.v .casa{font-size:42px}
+.v .sit{font-size:54px;margin-top:16px;white-space:nowrap}.v .tb{top:800px}.v .soh{display:none}.v .sub{font-size:42px;margin-top:12px}
+.v .gr{font-size:124px;margin-top:8px}
+.v .marcas{width:936px;height:76px;margin-top:14px}
+.v .lin{font-size:42px;padding:7px 0 6px}.v .lin b{width:96px}
+.v .vin{left:72px;top:1058px;width:936px;font-size:42px;line-height:1.25}
+.v .font span:last-child{display:block}.v .font{left:72px;top:1214px;width:936px;font-size:34px;line-height:1.3}
+.v .ilu{right:72px;top:70px;font-size:34px}
+.v .r1{left:72px;top:566px;width:936px;font-size:44px;line-height:1.25}.v .e1{left:72px;top:694px;width:936px;font-size:39.5px;padding:32px 0 34px;text-align:center}
+.v .r2{left:72px;top:900px;font-size:44px}.v .e2{left:72px;top:974px;width:936px;font-size:60px;padding:22px 30px 26px}
+</style></head><body><div id="palco">
+<div id="faixa"></div><div id="traco"></div><div id="pulso"></div>
+<svg id="simb" viewBox="0 -10 20 36" style="overflow:visible"><path id="m1" fill="#F7F6F4" d="M2 0h10v6h-2V2H4v4H2z"/><path id="m2" fill="#F7F6F4" d="M8 10h2v4h6v-4h2v6H8z"/></svg>
+<!-- abertura -->
+<div class="n" data-i="-1" data-o="4.5">Congresso<br>Aberto</div>
+<div class="msg cl" data-i=".2" data-o="4.4">Pergunte onde está um projeto e veja a situação nas duas Casas.</div>
+<div class="av" data-i="-1" data-o="4.4">Projeto independente, sem vínculo com a Câmara ou o Senado.</div>
+<!-- tramitação -->
+<div class="rot" data-i="5.1" data-o="27.1">Pergunta</div>
+<div class="ilu" data-i="5.3" data-o="27.1">Tela ilustrativa</div>
+<div class="q" data-i="5.1" data-o="13.3">O que aconteceu com o PLP&nbsp;167/2024 na Câmara e no Senado?</div>
+<div class="nota" data-i="5.5" data-o="13.3">Projeto sobre crédito tributário para micro e pequenas empresas que exportam.</div>
+<div class="a ta" data-i="7" data-o="13.3"><div class="casa">Câmara</div><div class="sit">Transformado em norma jurídica</div><div class="sub">Apresentado em 21/10/2024</div></div>
+<div class="b tb" data-i="7" data-o="13.3"><div class="casa">Senado</div><div class="sit">Gerou a Lei Complementar&nbsp;216/2025</div><div class="sub">Assinada em 28/07/2025</div></div>
+<div class="vin" data-i="8.9" data-o="13.3">Vínculo confirmado: os dois registros são do mesmo projeto.</div>
+<div class="font" data-i="7.4" data-o="19.9">Fontes: dados abertos da Câmara e do Senado. <span>Consulta em 24/12/2026.</span></div>
+<!-- placar -->
+<div class="q" data-i="13.7" data-o="19.9">Qual foi o placar do PLP&nbsp;167/2024 no Plenário de cada Casa?</div>
+<div class="a" data-i="15.1" data-o="19.9"><div class="casa">Câmara <i>25/02/2025</i></div><div class="gr">399 <small>Sim</small> <span class="nao">0 <small>Não</small></span></div><div class="marcas" data-n="399" data-c="57" data-g="4" data-w="15.6"></div></div>
+<div class="b" data-i="15.1" data-o="19.9"><div class="casa">Senado <i>02/07/2025</i></div><div class="gr">52 <small>Sim</small> <span class="nao">0 <small>Não</small></span></div><div class="marcas" data-n="52" data-c="26" data-g="8" data-w="15.6"></div></div>
+<div class="nota mk" data-i="16.2" data-o="19.9">Cada marca é um voto Sim.</div>
+<!-- agenda -->
+<div class="q" data-i="20.3" data-o="27.1">Quantos eventos a Câmara e o Senado marcaram para a semana de 7 a 11 de dezembro de 2026?</div>
+<div class="a" data-i="21.7" data-o="27.1"><div class="casa">Câmara</div><div class="fic"><div class="gr">91 <small>eventos</small></div><div class="lin"><b>33</b>reuniões deliberativas</div><div class="lin"><b>33</b>audiências públicas</div><div class="lin"><b>25</b>de outros tipos</div></div></div>
+<div class="b" data-i="21.7" data-o="27.1"><div class="casa">Senado</div><div class="fic"><div class="gr">45 <small>eventos</small></div><div class="lin"><b>11</b>sessões de Plenário</div><div class="lin"><b>34</b>reuniões fora do Plenário</div></div></div>
+<div class="font" data-i="20.2" data-o="27.1"><span class="soh">Inclui eventos cancelados ou não realizados. </span>Fontes: dados abertos da Câmara e do Senado. <span>Consulta em 24/12/2026.</span></div>
+<div class="nota mk sov" data-i="23" data-o="27.1">Inclui eventos cancelados ou não realizados.</div>
+<!-- conectar -->
+<div class="rot" data-i="27.5" data-o="34.6">Como conectar</div>
+<div class="q" data-i="27.5" data-o="34.6">Só consulta, sem chave e sem cadastro.</div>
+<div class="nota nc" data-i="27.9" data-o="34.6">Proposições, votações, agenda, comissões e cota parlamentar.</div>
+<div class="r1" data-i="28.4" data-o="34.6">No assistente de IA, adicione um conector personalizado com o endereço</div>
+<div class="e1 end" data-i="28.6" data-o="34.6">https://congresso-mcp.danielmarques.org/mcp</div>
+<div class="r2" data-i="29.8" data-o="34.6">Ou rode no seu computador</div>
+<div class="e2 end" data-i="30" data-o="34.6">uvx congresso-mcp</div>
+<!-- fecho -->
+<div class="n" data-i="35" data-o="99">Congresso<br>Aberto</div>
+<div class="msg cl" data-i="35.2" data-o="99">Câmara e Senado no assistente de IA</div>
+<div class="url cl" data-i="35.55" data-o="99">congresso-mcp.danielmarques.org</div>
+<div class="av" data-i="35" data-o="99">Projeto independente, sem vínculo com a Câmara ou o Senado.</div>
+</div>
+<style>
+.h .mk{top:908px;font-size:34px}.v .mk{top:1160px;font-size:36px;width:936px}
+.h .nc{top:246px;font-size:40px}.v .nc{top:300px;font-size:44px}
+.v .fic{position:relative}.v .fic .gr{position:absolute;left:0;top:0;margin-top:0;font-size:142px}.v .fic .gr small{display:block;font-size:.34em;margin-top:6px;letter-spacing:0}
+.v .fic .lin{margin-left:316px;white-space:nowrap}.v .fic{margin-top:16px;min-height:210px}
+</style>
+<script>
+const Q=new URLSearchParams(location.search).get('f')||'h',P=document.getElementById('palco');P.className=Q;
+const W=Q=='h'?1920:1080,H=Q=='h'?1080:1350,L=Q=='h'?430:500;          // L: altura do traço nas cenas
+const S=Q=='h'?{u:22,x:1300,y:502}:{u:22,x:568,y:640};                 // símbolo: módulo, x, y do traço
+const $=i=>document.getElementById(i),c=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-c(x),4),io=x=>{x=c(x);return x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2},r=x=>+x.toFixed(3),mix=(a,b,k)=>a+(b-a)*k;
+const sv=$('simb');sv.style.cssText+=`left:${S.x}px;top:${S.y+S.u-18*S.u}px;width:${20*S.u}px;height:${36*S.u}px`;
+document.querySelectorAll('.marcas').forEach(m=>{m.style.gridTemplateColumns=`repeat(${m.dataset.c},1fr)`;m.style.gap=m.dataset.g+'px';m.innerHTML='<b></b>'.repeat(+m.dataset.n)});
+const EL=[...document.querySelectorAll('[data-i]')].map(e=>({e,i:+e.dataset.i,o:+e.dataset.o})),MK=[...document.querySelectorAll('.marcas')],LN=[...document.querySelectorAll('.lin')];
+const PULSOS=[6.5,14.6,21.2,28];
+window.DUR=39.8;
+window.quadro=t=>{
+  let sig=[];const st=(e,k,v)=>{e.style[k]=v;sig.push(v)};
+  for(const x of EL){const a=out((t-x.i)/.6),b=c((t-x.o)/.25),op=r(a*(1-b)),vis=t>=x.i&&op>0;
+    st(x.e,'visibility',vis?'inherit':'hidden');if(vis){st(x.e,'opacity',op);st(x.e,'transform',`translateY(${r((1-a)*26)}px)`)}}
+  // o fundo ameixa se recolhe no traço (4,5 s) e volta a cobrir a tela (33,95 s)
+  const k=t<20?io((t-4.45)/.85):1-io((t-34.55)/.85);
+  st($('faixa'),'top',r(mix(0,L,k))+'px');st($('faixa'),'height',r(mix(H,12,k))+'px');
+  st($('traco'),'top',r(mix(S.y,L,k))+'px');st($('traco'),'height',r(mix(2*S.u,12,k))+'px');st($('traco'),'opacity',r(1-c((k-.55)/.45)));
+  // símbolo: molduras chegam ao lugar sem encostar no traço
+  const s0=t<20?0:35.15,a=out((t-s0+(t<20?.12:0))/.8),b=t<20?c((t-4.4)/.25):0;
+  st(sv,'opacity',t<20?r(1-b):t>=s0?r(a):0);st($('m1'),'transform','');$('m1').setAttribute('transform',`translate(0 ${r(-(1-a)*3)})`);$('m2').setAttribute('transform',`translate(0 ${r((1-a)*3)})`);sig.push(r(a));
+  const p=PULSOS.find(x=>t>=x&&t<x+.75);st($('pulso'),'visibility',p===undefined?'hidden':'visible');
+  if(p!==undefined){st($('pulso'),'top',L+'px');st($('pulso'),'left',r(mix(-.26*W,W,io((t-p)/.75)))+'px')}
+  for(const m of MK)st(m,'clipPath',`inset(0 ${r(100*(1-io((t-15.4)/1.2)))}% 0 0)`);
+  LN.forEach((l,i)=>st(l,'opacity',r(out((t-22.1-.18*(i%3))/.5))));
+  return sig.join('|')};
+quadro(+(new URLSearchParams(location.search).get('t')||0));
+</script></body></html>

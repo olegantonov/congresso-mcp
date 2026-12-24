@@ -20,7 +20,7 @@ def resumo_semana() -> str:
         "1. Use camara_votacoes e senado_votacoes (últimos 7 dias) para listar o que foi votado no Plenário "
         "de cada Casa, com resultado e placar.\n"
         "2. Use camara_agenda e senado_agenda (próximos 7 dias) para listar o que está previsto.\n"
-        "3. Destaque as três votações mais relevantes e explique em uma frase o que cada uma muda.\n\n"
+        "3. Destaque até três votações, diga o critério usado e explique em uma frase o que cada uma muda.\n\n"
         "Cite datas e identificações (ex.: PL 1234/2025). Não invente números: se uma consulta falhar, diga isso."
     )
 

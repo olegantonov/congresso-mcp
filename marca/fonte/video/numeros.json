@@ -1,0 +1,35 @@
+{
+ "consulta_em": "2026-12-24T01:07:53",
+ "chamadas": [
+  "congresso_acompanhar_proposicao {\"sigla\": \"PLP\", \"numero\": 167, \"ano\": 2024}",
+  "camara_votacao {\"id_votacao\": \"2463712-40\"}",
+  "senado_votacoes {\"data_inicio\": \"2025-07-02\", \"data_fim\": \"2025-07-02\"}",
+  "camara_agenda {\"data_inicio\": \"2026-12-07\", \"data_fim\": \"2026-12-11\", \"limite\": 100}",
+  "senado_agenda {\"data_inicio\": \"2026-12-07\", \"data_fim\": \"2026-12-11\", \"limite\": 100}"
+ ],
+ "camara_situacao": "Transformado em Norma Jurídica",
+ "camara_apresentacao": "2024-10-21",
+ "senado_norma": "Lei Complementar nº 216 de 28/07/2025",
+ "vinculo_confirmado": true,
+ "camara_placar": {
+  "Sim": 399,
+  "Artigo 17": 1
+ },
+ "camara_votacao_data": "2025-02-25",
+ "senado_placar": {
+  "Sim": 52,
+  "AP": 15,
+  "MIS": 7,
+  "LS": 5,
+  "LP": 1,
+  "Presidente (art. 51 RISF)": 1
+ },
+ "senado_votacao_data": "2025-07-02",
+ "camara_eventos": 91,
+ "camara_reunioes_deliberativas": 33,
+ "camara_audiencias_publicas": 33,
+ "camara_outros": 25,
+ "senado_eventos": 45,
+ "senado_sessoes_plenario": 11,
+ "senado_fora_do_plenario": 34
+}

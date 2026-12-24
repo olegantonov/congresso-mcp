@@ -167,3 +167,93 @@ async def test_pesquisa_de_materias_explica_o_que_nao_da(cliente, senado_falso, 
 async def test_periodo_invalido(cliente, camara_falsa):
     resultado = await cliente.call_tool("camara_votacoes", {"data_inicio": "2026-03-10", "data_fim": "2026-03-01"})
     assert resultado.is_error
+
+
+@pytest.mark.parametrize(
+    ("ferramenta", "argumentos"),
+    [
+        ("camara_votacao", {"id_votacao": "../deputados/1"}),
+        ("camara_votacao", {"id_votacao": "123-4?x=1"}),
+        ("camara_votacao", {"id_votacao": "123-4#"}),
+        ("senado_senador", {"codigo": "../../x"}),
+        ("senado_senador", {"codigo": "12/../3"}),
+        ("senado_discursos", {"codigo_senador": "..%2f1"}),
+        ("senado_discurso_texto", {"codigo_pronunciamento": "../../../outro"}),
+        ("senado_discurso_texto", {"codigo_pronunciamento": "1?a=b"}),
+    ],
+)
+async def test_identificador_de_caminho_e_validado(cliente, camara_falsa, senado_falso, ferramenta, argumentos):
+    resultado = await cliente.call_tool(ferramenta, argumentos)
+    assert resultado.is_error
+    assert not camara_falsa.chamadas
+
+
+async def test_identificadores_validos_passam_no_esquema(cliente):
+    esquemas = {f.name: f.input_schema["properties"] for f in (await cliente.list_tools()).tools}
+    assert esquemas["camara_votacao"]["id_votacao"]["pattern"]
+    assert esquemas["senado_senador"]["codigo"]["pattern"]
+    assert esquemas["senado_discurso_texto"]["codigo_pronunciamento"]["pattern"]
+    import re
+
+    assert re.fullmatch(esquemas["camara_votacao"]["id_votacao"]["pattern"], "2487262-70")
+    assert re.fullmatch(esquemas["senado_senador"]["codigo"]["pattern"], "825")
+
+
+async def test_sigla_sozinha_continua_funcionando(cliente, senado_falso):
+    resultado = await cliente.call_tool("senado_pesquisar_materias", {"sigla": "PL"})
+    assert not resultado.is_error
+    assert senado_falso.pesquisas[0]["sigla"] == "PL"
+    resultado = await cliente.call_tool("senado_pesquisar_materias", {"sigla": "PL", "tramitando": False})
+    assert not resultado.is_error
+
+
+async def test_votacoes_da_camara_incluem_o_ultimo_dia(cliente, camara_falsa):
+    """A rota /votacoes da Câmara trata dataFim como exclusivo: um dia só voltava vazio."""
+    camara_falsa.respostas["/votacoes"] = []
+    await cliente.call_tool("camara_votacoes", {"data_inicio": "2025-02-25", "data_fim": "2025-02-25"})
+    caminho, params = camara_falsa.chamadas[-1]
+    assert caminho == "/votacoes"
+    assert params["dataInicio"] == "2025-02-25"
+    assert params["dataFim"] == "2025-02-26"
+
+
+async def test_agenda_da_camara_pede_folga_e_avisa_do_corte(cliente, camara_falsa, monkeypatch):
+    """/eventos devolve menos eventos que o pedido (itens=51 traz 50): limite + 1 escondia o corte."""
+    from congresso_mcp import camara
+
+    pedidos = []
+
+    async def lista(caminho, params=None, *, limite=100):
+        pedidos.append(limite)
+        return [{"id": i, "dataHoraInicio": "2026-01-01T10:00"} for i in range(limite - 5)]
+
+    monkeypatch.setattr(camara, "camara_lista", lista)
+    dados = _json(await cliente.call_tool("camara_agenda", {"limite": 20}))
+    assert pedidos[0] > 21 + 5
+    assert dados["exibindo"] == 20
+    assert "aviso" in dados
+
+
+@pytest.mark.parametrize(
+    ("ferramenta", "argumentos"),
+    [
+        ("camara_buscar_deputados", {"uf": "ZZ"}),
+        ("senado_buscar_senadores", {"uf": "XX"}),
+        ("camara_votacao", {"id_votacao": "1-1", "uf": "ZZ"}),
+    ],
+)
+async def test_uf_invalida_vira_erro_claro(cliente, camara_falsa, senado_falso, ferramenta, argumentos):
+    resultado = await cliente.call_tool(ferramenta, argumentos)
+    assert resultado.is_error
+    assert "UF" in resultado.content[0].text
+    assert "SP" in resultado.content[0].text
+
+
+async def test_pesquisa_da_camara_recusa_intervalo_de_apresentacao_maior_que_3_meses(cliente, camara_falsa):
+    resultado = await cliente.call_tool(
+        "camara_pesquisar_proposicoes",
+        {"termos": "x", "apresentada_desde": "2026-01-01", "apresentada_ate": "2026-12-31"},
+    )
+    assert resultado.is_error
+    assert "3 meses" in resultado.content[0].text
+    assert not camara_falsa.chamadas

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Congresso Aberto">
+  <title>Congresso Aberto</title>
+  <rect width="16" height="16" rx="3" fill="#76446F"/>
+  <path fill="#F7F6F4" d="M2 2h8v4H8V4H4v2H2zM6 10h2v2h4v-2h2v4H6zM1 7h14v2H1z"/>
+</svg>

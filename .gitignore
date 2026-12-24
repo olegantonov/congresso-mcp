@@ -12,3 +12,4 @@ htmlcov/
 .env.*
 *.mcpb
 .DS_Store
+marca/fonte/saida/

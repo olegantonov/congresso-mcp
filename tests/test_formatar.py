@@ -37,3 +37,16 @@ def test_resposta_respeita_teto():
 
 def test_normalizar():
     assert formatar.normalizar("  Comissão  de Ética ") == formatar.normalizar("comissao de etica")
+
+
+def test_documento_empresa_valida_digito_verificador():
+    from congresso_mcp.formatar import documento_empresa
+
+    assert documento_empresa("11222333000181") == "11.222.333/0001-81"
+    assert documento_empresa("11.222.333/0001-81") == "11.222.333/0001-81"
+    # CPF válido completado com zeros até 14 dígitos não pode sair como CNPJ.
+    assert documento_empresa("00052998224725") is None
+    assert documento_empresa("52998224725") is None
+    assert documento_empresa("11222333000182") is None
+    assert documento_empresa("00000000000000") is None
+    assert documento_empresa(None) is None

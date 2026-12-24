@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suporte | Congresso Aberto</title>
+<meta name="description" content="Onde tirar dúvida, relatar erro ou falha de segurança do Congresso Aberto. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<link rel="canonical" href="https://congresso-mcp.danielmarques.org/suporte">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/icone-512.png">
+<meta name="theme-color" content="#f7f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1b1f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://congresso-mcp.danielmarques.org/suporte">
+<meta property="og:title" content="Suporte do Congresso Aberto">
+<meta property="og:description" content="Câmara e Senado no assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<meta property="og:image" content="https://congresso-mcp.danielmarques.org/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Congresso Aberto. Câmara e Senado no assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o texto</a>
+
+<header class="topo">
+  <a class="marca" href="/"><img src="/icone.svg" width="40" height="40" alt=""><span>Congresso Aberto</span></a>
+  <p class="independencia">Projeto independente, sem vínculo com a Câmara ou o Senado</p>
+  <nav aria-label="Páginas">
+    <ul>
+      <li><a href="/">Início</a></li>
+      <li><a href="/privacidade">Privacidade</a></li>
+      <li><a href="/termos">Termos</a></li>
+      <li><a href="/suporte" aria-current="page">Suporte</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <div class="titulo">
+    <h1>Suporte</h1>
+    <p class="data">Atendimento em português e inglês</p>
+  </div>
+
+  <section class="bloco" id="escolha">
+    <h2>Onde pedir ajuda</h2>
+    <div class="tabela" role="region" aria-label="Canais de suporte" tabindex="0">
+      <table>
+        <caption>O GitHub pede uma conta gratuita. O e-mail não</caption>
+        <thead><tr><th scope="col">Assunto</th><th scope="col">Canal</th><th scope="col">Quem lê</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Erro, dúvida ou sugestão</th><td><a href="https://github.com/olegantonov/congresso-mcp/issues/new">Abra uma Issue</a></td><td>Público</td></tr>
+          <tr><th scope="row">Dúvida que você prefere tratar em particular</th><td><!--email_off--><a href="mailto:congresso@danielmarques.org">congresso@danielmarques.org</a><!--/email_off--></td><td>Só o mantenedor</td></tr>
+          <tr><th scope="row">Falha de segurança</th><td><a href="https://github.com/olegantonov/congresso-mcp/security/advisories/new">Envie um relato privado</a></td><td>Só você e o mantenedor</td></tr>
+          <tr><th scope="row">Pedido sobre dados pessoais</th><td><!--email_off--><a href="mailto:congresso@danielmarques.org">congresso@danielmarques.org</a><!--/email_off--></td><td>Só o mantenedor</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Daniel Marques mantém o projeto sozinho e responde quando pode. Não há prazo garantido. <a href="#english" lang="en" hreflang="en">Summary in English</a></p>
+  </section>
+
+  <section class="bloco" id="issue">
+    <h2>O que escrever na Issue</h2>
+    <ul>
+      <li>A pergunta que você fez e a resposta ou o erro que recebeu.</li>
+      <li>O programa usado, por exemplo Claude ou ChatGPT, e a data e a hora.</li>
+      <li>Se o dado parece errado, o link da página da Câmara ou do Senado que mostra outro valor.</li>
+    </ul>
+    <div class="aviso"><p>As Issues são públicas. Não inclua dado pessoal, senha nem a conversa inteira.</p></div>
+  </section>
+
+  <section class="bloco" id="dado-errado">
+    <h2>O dado está errado na fonte</h2>
+    <p>Abra a página da Casa e compare. Se o erro também estiver lá, só a Câmara ou o Senado pode corrigir. O Congresso Aberto é independente e não atende em nome das Casas.</p>
+  </section>
+
+  <section class="bloco" id="seguranca">
+    <h2>Falha de segurança</h2>
+    <p>Não abra Issue pública. Use o <a href="https://github.com/olegantonov/congresso-mcp/security/advisories/new">relato privado do GitHub</a> e descreva como reproduzir o problema. A <a href="https://github.com/olegantonov/congresso-mcp/blob/main/SECURITY.md">política de segurança</a> diz o que está no escopo.</p>
+  </section>
+
+  <section class="bloco" id="problemas">
+    <h2>Antes de escrever</h2>
+    <details class="duvida" open><summary>O conector não conecta</summary><p>Confira se o endereço termina em <code>/mcp</code> e se a opção de entrada está sem login. Depois remova o conector e adicione de novo.</p></details>
+    <details class="duvida"><summary>O assistente respondeu sem consultar</summary><p>Peça “use o Congresso Aberto” na pergunta e veja se o conector está ligado na conversa.</p></details>
+    <details class="duvida"><summary>Limite de uso, demora ou resposta parcial</summary><p>A página inicial explica cada mensagem em <a href="/#problemas">problemas comuns</a>.</p></details>
+  </section>
+
+  <section class="bloco" id="english" lang="en">
+    <h2>Summary in English</h2>
+    <ul>
+      <li>Bugs, questions and suggestions: <a href="https://github.com/olegantonov/congresso-mcp/issues/new">open an Issue</a> on GitHub (public). English is welcome. Include the question you asked, the answer or error, the app you used, and the date and time. Do not post personal data.</li>
+      <li>Security vulnerabilities: <a href="https://github.com/olegantonov/congresso-mcp/security/advisories/new">send a private report</a> on GitHub.</li>
+      <li>Personal data requests and private questions: <!--email_off--><a href="mailto:congresso@danielmarques.org">congresso@danielmarques.org</a><!--/email_off-->.</li>
+      <li>Cannot connect? The URL must end in <code>/mcp</code> and the connector must be set to no sign-in. Other messages are covered in <a href="/#english">the documentation</a>.</li>
+      <li>The project is maintained by one person, Daniel Marques, with no guaranteed response time. It cannot answer on behalf of the Chamber of Deputies or the Senate.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>Congresso Aberto.</strong> Proposições, votações, agenda, comissões e cota parlamentar da Câmara dos Deputados e do Senado Federal, no seu assistente de IA. Projeto independente, sem vínculo com a Câmara ou o Senado. Projeto pessoal do mantenedor, que trabalha no Senado. O Senado não participa nem responde por ele. Usa dados abertos publicados pelas duas Casas.</p>
+  <ul>
+    <li><a href="https://github.com/olegantonov/congresso-mcp">Código no GitHub</a></li>
+    <li><a href="/privacidade">Privacidade</a></li>
+    <li><a href="/termos">Termos</a></li>
+    <li><a href="/suporte">Suporte</a></li>
+  </ul>
+</footer>
+</body>
+</html>
