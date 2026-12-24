@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.1.5 (2026-12-24)
+
+- As descrições das ferramentas e do servidor só descrevem os dados, sem instruções ao assistente, como pede o
+  diretório do Claude. Nenhuma ferramenta mudou de comportamento.
+
 ## 0.1.4 (2026-12-24)
 
 - Os ícones do site podem ser exibidos em outros sites, como o diretório do Claude. Antes, o navegador os bloqueava.

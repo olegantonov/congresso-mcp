@@ -31,7 +31,7 @@ PAGINA_MATERIA = "https://www25.senado.leg.br/web/atividade/materias/-/materia/{
 PAGINA_SENADOR = "https://www25.senado.leg.br/web/senadores/senador/-/perfil/{}"
 
 CodigoSenador = Annotated[
-    str, Field(pattern=r"^\d{1,10}$", description="Código do senador (veja senado_buscar_senadores).")
+    str, Field(pattern=r"^\d{1,10}$", description="Código do senador (devolvido por senado_buscar_senadores).")
 ]
 DataOpcional = Annotated[date | None, Field(description="Data no formato AAAA-MM-DD.")]
 
@@ -276,7 +276,8 @@ async def senado_discursos(
 ) -> str:
     """Pronunciamentos de um senador no período, com resumo e indexação. Padrão: últimos 90 dias.
 
-    Use `senado_discurso_texto` com o `codigo` para ler a íntegra.
+    Cada item traz o `codigo` do pronunciamento. A íntegra fica em
+    `senado_discurso_texto`.
     """
     inicio, fim = periodo(data_inicio, data_fim, dias_padrao=90, max_dias=366)
     itens = await senado().get_discursos_senador(codigo_senador, inicio, fim)
@@ -299,7 +300,7 @@ async def senado_discursos(
 @ferramenta("Íntegra de discurso do Senado")
 async def senado_discurso_texto(
     codigo_pronunciamento: Annotated[
-        str, Field(pattern=r"^\d{1,10}$", description="Código do pronunciamento (veja senado_discursos).")
+        str, Field(pattern=r"^\d{1,10}$", description="Código do pronunciamento (devolvido por senado_discursos).")
     ],
     max_caracteres: Annotated[
         int, Field(ge=500, le=50_000, description="Tamanho máximo do texto devolvido, em caracteres.")
@@ -419,10 +420,10 @@ async def senado_pesquisar_materias(
     apresentada_ate: DataOpcional = None,
     limite: Limite = 20,
 ) -> str:
-    """Pesquisa projetos e outras matérias no Senado. Informe ao menos um filtro.
+    """Pesquisa projetos e outras matérias no Senado. Exige ao menos um filtro.
 
-    Só com termo ou autor, o Senado devolve apenas o que está em tramitação:
-    informe também sigla, ano ou data para incluir as encerradas. `cobertura`
+    Só com termo ou autor, o Senado devolve apenas o que está em tramitação.
+    Com sigla, ano ou data, inclui as encerradas. `cobertura`
     avisa quando o resultado é parcial. Devolve o `id` do processo para
     `senado_materia`.
     """
@@ -529,7 +530,8 @@ def _resumo_detalhe_processo(p: dict) -> dict:
 @ferramenta("Detalhe e tramitação de matéria do Senado")
 async def senado_materia(
     id_processo: Annotated[
-        int | None, Field(ge=1, le=2_000_000_000, description="ID do processo (de senado_pesquisar_materias).")
+        int | None,
+        Field(ge=1, le=2_000_000_000, description="ID do processo (devolvido por senado_pesquisar_materias)."),
     ] = None,
     codigo_materia: Annotated[
         int | None, Field(ge=1, le=2_000_000_000, description="Código da matéria, o número da página do Senado.")
@@ -707,7 +709,7 @@ async def senado_comissoes(
 @ferramenta("Detalhe e membros de comissão do Senado")
 async def senado_comissao(
     codigo: Annotated[
-        int | None, Field(ge=1, le=2_000_000_000, description="Código da comissão (veja senado_comissoes).")
+        int | None, Field(ge=1, le=2_000_000_000, description="Código da comissão (devolvido por senado_comissoes).")
     ] = None,
     sigla: Annotated[
         str | None, Field(max_length=200, description="Sigla, se não souber o código. Ex.: 'CAE'.")

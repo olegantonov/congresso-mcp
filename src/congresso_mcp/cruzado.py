@@ -83,8 +83,8 @@ async def congresso_acompanhar_proposicao(
     """Mostra onde uma proposição está na Câmara e no Senado, lado a lado.
 
     Desde 2019 as duas Casas usam o mesmo número para a mesma proposição.
-    Para proposições anteriores, o Senado pode usar outra sigla (PLC, PLS);
-    nesse caso, pesquise com `senado_pesquisar_materias`.
+    Nas anteriores, o Senado pode usar outra sigla (PLC, PLS), e o par pode
+    não ser encontrado aqui.
     """
     sigla = sigla.strip().upper()
     camara_dados, senado_dados = await asyncio.gather(

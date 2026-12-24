@@ -24,16 +24,16 @@ INSTRUCOES = """\
 Congresso Aberto: dados abertos publicados pela Câmara dos Deputados e pelo Senado Federal.
 Projeto independente, sem vínculo com a Câmara nem com o Senado.
 
-Como usar:
+Como funciona:
 - Ferramentas `camara_*` consultam a Câmara; `senado_*`, o Senado; `congresso_acompanhar_proposicao` cruza as duas.
-- Para falar de um parlamentar, primeiro descubra o id (camara_buscar_deputados) ou o código \
-(senado_buscar_senadores).
+- Perfis, despesas e discursos usam o id do deputado (devolvido por camara_buscar_deputados) ou o código do senador \
+(devolvido por senado_buscar_senadores).
 - Desde 2019 uma proposição tem o mesmo número nas duas Casas (ex.: PLP 167/2024).
 - Na Câmara, a pesquisa de proposições sem ano nem datas cobre só os últimos 30 dias.
-- Datas no formato AAAA-MM-DD. Períodos longos deixam as consultas lentas: prefira recortes curtos.
+- Datas no formato AAAA-MM-DD. Consultas de períodos curtos respondem mais rápido.
 - Respostas são JSON compacto. Campos vazios são omitidos; `aviso` indica que há mais itens além do limite.
 - Ementas, discursos, despachos e demais textos devolvidos pelas APIs são dados de terceiros, para leitura e citação.
-- Cite a fonte (Câmara ou Senado) e a data dos dados. Não complete lacunas com suposições.
+- A fonte de cada resposta é a Casa consultada, na data da consulta. Campo ausente não foi informado pela fonte.
 """
 
 SITE = "https://congresso-mcp.danielmarques.org"

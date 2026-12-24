@@ -13,7 +13,7 @@
       ]
     }
   ],
-  "version": "0.1.4",
+  "version": "0.1.5",
   "repository": {
     "url": "https://github.com/olegantonov/congresso-mcp",
     "source": "github"
@@ -22,7 +22,7 @@
     {
       "registryType": "pypi",
       "identifier": "congresso-mcp",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "transport": {
         "type": "stdio"
       }

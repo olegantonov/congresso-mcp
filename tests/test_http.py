@@ -1,11 +1,13 @@
 """Modo HTTP: páginas, saúde, Host, corpo, identidade no protocolo e validação de entrada."""
 
+import re
+
 import pytest
 from starlette.testclient import TestClient
 
 from congresso_mcp import limites
 from congresso_mcp.paginas import CABECALHOS, PAGINAS
-from congresso_mcp.server import INSTRUCOES, criar_app
+from congresso_mcp.server import INSTRUCOES, criar_app, criar_servidor
 
 HOST = "congresso-mcp.danielmarques.org"
 INICIAR = {
@@ -106,6 +108,25 @@ def test_instrucoes_descrevem_sem_mandar_no_modelo():
     assert "independente" in texto and "dados de terceiros" in texto
     for proibido in ("ignore", "obedeça", "sempre chame", "nunca revele", "system prompt"):
         assert proibido not in texto
+
+
+async def _textos_das_ferramentas():
+    for f in await criar_servidor().list_tools():
+        esquema = getattr(f, "input_schema", None) or f.inputSchema
+        yield f.name, f.description or ""
+        for campo, dados in esquema.get("properties", {}).items():
+            yield f"{f.name}.{campo}", dados.get("description", "")
+
+
+@pytest.mark.anyio
+async def test_descricoes_descrevem_sem_dar_ordem():
+    """O diretório do Claude recusa descrição com instrução ao modelo ou sobre outras ferramentas."""
+    ordem = re.compile(
+        r"\b(use|chame|pesquise|prefira|informe|consulte|veja|desligue|cite|atenção|sempre|nunca|primeiro)\b", re.I
+    )
+    achados = [(onde, m.group()) async for onde, texto in _textos_das_ferramentas() if (m := ordem.search(texto))]
+    assert achados == []
+    assert not ordem.search(INSTRUCOES)
 
 
 def test_icone_do_servidor_respeita_as_regras(tmp_path, monkeypatch):

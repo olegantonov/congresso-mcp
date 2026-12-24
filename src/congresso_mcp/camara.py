@@ -33,7 +33,7 @@ MAX_DESPESAS = PAGINAS_DESPESAS * 100
 FICHA_PROPOSICAO = "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao={}"
 
 IdDeputado = Annotated[
-    int, Field(ge=1, le=MAX_ID, description="ID do deputado na API da Câmara (veja camara_buscar_deputados).")
+    int, Field(ge=1, le=MAX_ID, description="ID do deputado na API da Câmara (devolvido por camara_buscar_deputados).")
 ]
 DataOpcional = Annotated[date | None, Field(description="Data no formato AAAA-MM-DD.")]
 
@@ -267,7 +267,7 @@ async def camara_pesquisar_proposicoes(
     ano: Annotated[int | None, Field(description="Ano de apresentação.")] = None,
     autor: Annotated[str | None, Field(max_length=200, description="Nome do autor.")] = None,
     cod_tema: Annotated[
-        int | None, Field(ge=1, le=100_000, description="Código de tema (veja camara_referencias).")
+        int | None, Field(ge=1, le=100_000, description="Código de tema (lista em camara_referencias).")
     ] = None,
     apresentada_desde: DataOpcional = None,
     apresentada_ate: DataOpcional = None,
@@ -275,8 +275,8 @@ async def camara_pesquisar_proposicoes(
 ) -> str:
     """Pesquisa proposições (projetos, PECs, MPs, requerimentos) na Câmara.
 
-    Atenção: sem `ano` nem datas, a API só considera proposições apresentadas
-    nos últimos 30 dias. Para temas antigos, informe o ano.
+    Sem `ano` nem datas, a API só considera proposições apresentadas nos
+    últimos 30 dias. O filtro `ano` alcança as mais antigas.
     """
     if apresentada_desde and apresentada_ate and (apresentada_ate - apresentada_desde).days > 92:
         raise ToolError(
@@ -397,7 +397,7 @@ async def camara_votacoes(
     data_inicio: DataOpcional = None,
     data_fim: DataOpcional = None,
     somente_plenario: Annotated[
-        bool, Field(description="Só votações do Plenário. Desligue para incluir comissões.")
+        bool, Field(description="Só votações do Plenário. Com false, inclui as comissões.")
     ] = True,
     id_orgao: Annotated[
         int | None, Field(ge=1, le=MAX_ID, description="ID de um órgão específico (sobrepõe somente_plenario).")
@@ -406,7 +406,8 @@ async def camara_votacoes(
 ) -> str:
     """Votações registradas no período, da mais recente para a mais antiga. Padrão: últimos 7 dias.
 
-    Use `camara_votacao` com o `id` para ver placar, orientações e votos nominais.
+    Cada item traz o `id` da votação. Placar, orientações e votos nominais
+    fazem parte do detalhe, em `camara_votacao`.
     """
     inicio, fim = periodo(data_inicio, data_fim, dias_padrao=7, max_dias=90)
     params: dict = {
@@ -535,7 +536,7 @@ async def camara_agenda(
 
 @ferramenta("Detalhe e pauta de evento da Câmara")
 async def camara_evento(
-    id_evento: Annotated[int, Field(ge=1, le=MAX_ID, description="ID do evento (veja camara_agenda).")],
+    id_evento: Annotated[int, Field(ge=1, le=MAX_ID, description="ID do evento (devolvido por camara_agenda).")],
     incluir_pauta: Annotated[bool, Field(description="Inclui os itens da pauta do evento.")] = True,
 ) -> str:
     """Detalhe de uma sessão ou reunião e os itens da pauta, com proposição e relator."""
@@ -578,7 +579,7 @@ async def camara_orgaos(
     sigla: Annotated[str | None, Field(max_length=200, description="Sigla exata. Ex.: 'CCJC'.")] = None,
     nome: Annotated[str | None, Field(max_length=200, description="Parte do nome. Ex.: 'educação'.")] = None,
     cod_tipo: Annotated[
-        int | None, Field(description="Tipo de órgão (2 = comissão permanente; veja camara_referencias).")
+        int | None, Field(description="Tipo de órgão (2 = comissão permanente; lista em camara_referencias).")
     ] = None,
     limite: Limite = 50,
 ) -> str:
@@ -600,7 +601,9 @@ async def camara_orgaos(
 
 @ferramenta("Detalhe e membros de órgão da Câmara")
 async def camara_orgao(
-    id_orgao: Annotated[int, Field(ge=1, le=MAX_ID, description="ID do órgão (veja camara_orgaos). 180 = Plenário.")],
+    id_orgao: Annotated[
+        int, Field(ge=1, le=MAX_ID, description="ID do órgão (devolvido por camara_orgaos). 180 = Plenário.")
+    ],
     incluir_membros: Annotated[bool, Field(description="Inclui os membros atuais do órgão.")] = True,
 ) -> str:
     """Detalhe de uma comissão ou órgão e a composição atual (titulares, suplentes, presidência)."""
