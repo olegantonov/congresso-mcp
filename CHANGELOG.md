@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.1.4 (2026-12-24)
+
+- Os ícones do site podem ser exibidos em outros sites, como o diretório do Claude. Antes, o navegador os bloqueava.
+
 ## 0.1.3 (2026-12-24)
 
 - `camara_deputado`: na 0.1.2, o perfil sem seções extras dava erro interno para qualquer deputado. Atualize se você usa

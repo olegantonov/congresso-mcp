@@ -44,6 +44,16 @@ def test_paginas_com_tipo_cache_e_cabecalhos(web, caminho):
     assert r.headers["referrer-policy"]
 
 
+@pytest.mark.parametrize("caminho", [c for c, (_, tipo, _) in PAGINAS.items() if tipo.startswith("image/")])
+def test_imagens_abrem_em_outros_sites(web, caminho):
+    """O diretório do Claude mostra o ícone a partir de claude.ai: ``same-origin`` faria o navegador bloquear."""
+    r = web.get(caminho)
+    assert r.status_code == 200
+    assert r.headers["cross-origin-resource-policy"] == "cross-origin"
+    assert r.headers["access-control-allow-origin"] == "*"
+    assert r.headers["x-content-type-options"] == "nosniff"
+
+
 def test_lista_fechada_e_sem_travessia(web):
     for caminho in ["/nada", "/index.html", "/../pyproject.toml", "/%2e%2e/pyproject.toml", "/site/"]:
         assert web.get(caminho).status_code in (404, 405, 307)

@@ -42,15 +42,24 @@ CABECALHOS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 }
 
+CABECALHOS_IMAGEM = {
+    **CABECALHOS,
+    "Cross-Origin-Resource-Policy": "cross-origin",
+    "Access-Control-Allow-Origin": "*",
+}
+"""Ícones e arte aparecem em outros sites, como o diretório do Claude. Com ``same-origin`` o navegador os bloqueia."""
+
 VARIAVEL_DESAFIO = "CONGRESSO_MCP_OPENAI_CHALLENGE"
 
 
 def _pagina(arquivo: str, tipo: str, cache: str):
+    cabecalhos = CABECALHOS_IMAGEM if tipo.startswith("image/") else CABECALHOS
+
     async def servir(_: Request) -> Response:
         caminho = PASTA / arquivo
         if not caminho.is_file():
             return PlainTextResponse("Não encontrado", status_code=404, headers=CABECALHOS)
-        return Response(caminho.read_bytes(), media_type=tipo, headers={**CABECALHOS, "Cache-Control": cache})
+        return Response(caminho.read_bytes(), media_type=tipo, headers={**cabecalhos, "Cache-Control": cache})
 
     return servir
 

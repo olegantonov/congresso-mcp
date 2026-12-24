@@ -1,3 +1,3 @@
 """Servidor MCP para dados abertos do Congresso Nacional."""
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
