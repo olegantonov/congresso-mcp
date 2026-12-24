@@ -153,6 +153,20 @@ async def test_juntar_devolve_resultados_em_ordem():
     assert await juntar(v(1), v(2)) == [1, 2]
 
 
+async def test_juntar_sem_nada_devolve_lista_vazia():
+    assert await juntar() == []
+
+
+async def test_perfil_de_deputado_sem_secoes(cliente, camara_falsa, monkeypatch):
+    async def detalhe(id_deputado):
+        return {"id": id_deputado, "ultimoStatus": {"nomeEleitoral": "Fulana de Teste"}}
+
+    monkeypatch.setattr(camara_falsa, "get_deputado_detalhe", detalhe)
+    resultado = await cliente.call_tool("camara_deputado", {"id_deputado": 1})
+    assert not resultado.is_error, resultado.content[0].text
+    assert json.loads(resultado.content[0].text)["nome"] == "Fulana de Teste"
+
+
 async def test_juntar_cancela_tudo_se_quem_chamou_estourou_o_prazo():
     cancelada = []
 

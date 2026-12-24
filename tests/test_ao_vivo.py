@@ -35,3 +35,47 @@ async def test_acompanhar_proposicao(cliente):
     assert not resultado.is_error
     dados = json.loads(resultado.content[0].text)
     assert dados["camara"] and dados["senado"]
+
+
+async def test_todas_as_ferramentas_com_o_minimo_de_argumentos(cliente):
+    """Uso padrão de cada ferramenta: só os argumentos obrigatórios (ou o menor filtro aceito)."""
+    chamadas: set[str] = set()
+
+    async def chamar(nome, **argumentos):
+        chamadas.add(nome)
+        resultado = await cliente.call_tool(nome, argumentos)
+        assert not resultado.is_error, f"{nome}: {resultado.content[0].text}"
+        return json.loads(resultado.content[0].text)
+
+    deputado = (await chamar("camara_buscar_deputados"))["itens"][0]["id"]
+    for nome in ("camara_deputado", "camara_despesas_deputado", "camara_discursos_deputado"):
+        await chamar(nome, id_deputado=deputado)
+    await chamar("camara_pesquisar_proposicoes")
+    await chamar("camara_proposicao", id_proposicao=2463712)
+    await chamar("camara_votacoes")
+    await chamar("camara_votacao", id_votacao="2463712-40")
+    await chamar("camara_agenda")
+    evento = (await chamar("camara_agenda", data_inicio="2026-12-09", data_fim="2026-12-09"))["itens"][0]["id"]
+    await chamar("camara_evento", id_evento=evento)
+    await chamar("camara_orgaos")
+    await chamar("camara_orgao", id_orgao=2003)
+    await chamar("camara_referencias", tabela="temas")
+
+    senadores = [str(s["codigo"]) for s in (await chamar("senado_buscar_senadores"))["itens"]]
+    await chamar("senado_senador", codigo=senadores[0])
+    for codigo in senadores[:10]:  # o primeiro que tenha discurso no período
+        periodo = {"data_inicio": "2025-03-01", "data_fim": "2025-11-30"}
+        if discursos := (await chamar("senado_discursos", codigo_senador=codigo, **periodo))["itens"]:
+            await chamar("senado_discurso_texto", codigo_pronunciamento=str(discursos[0]["codigo"]))
+            break
+    await chamar("senado_pesquisar_materias", termo="reciclagem")
+    await chamar("senado_materia", sigla="PLP", numero=167, ano=2024)
+    await chamar("senado_votacoes")
+    await chamar("senado_agenda")
+    await chamar("senado_comissoes")
+    await chamar("senado_comissao", sigla="CAE")
+    await chamar("senado_ceap")
+    await chamar("senado_contratos", ano=2025)
+    await chamar("congresso_acompanhar_proposicao", sigla="PLP", numero=167, ano=2024)
+
+    assert chamadas == {f.name for f in (await cliente.list_tools()).tools}

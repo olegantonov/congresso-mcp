@@ -12,6 +12,8 @@ async def juntar(*itens: Awaitable[Any]) -> list[Any]:
     Também cancela tudo se quem chamou for cancelado (prazo da chamada).
     """
     tarefas = [asyncio.ensure_future(i) for i in itens]
+    if not tarefas:  # asyncio.wait recusa conjunto vazio; gather aceita
+        return []
     try:
         await asyncio.wait(tarefas, return_when=asyncio.FIRST_EXCEPTION)
     finally:

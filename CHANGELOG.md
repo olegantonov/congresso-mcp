@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.1.3 (2026-12-24)
+
+- `camara_deputado`: na 0.1.2, o perfil sem seções extras dava erro interno para qualquer deputado. Atualize se você usa
+  a 0.1.2.
+
 ## 0.1.2 (2026-12-24)
 
 O projeto passa a se chamar Congresso Aberto. O pacote continua `congresso-mcp`.

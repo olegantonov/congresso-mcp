@@ -17,6 +17,8 @@ Dados abertos da Câmara e do Senado no seu assistente de IA.
 > **Projeto independente, sem vínculo com a Câmara ou o Senado.** Projeto pessoal do mantenedor, que trabalha no Senado.
 > O Senado não participa nem responde por ele.
 
+Veja em 40 segundos: [vídeo de apresentação](https://github.com/olegantonov/congresso-mcp/releases/download/v0.1.3/congresso-aberto-1920x1080.mp4), sem áudio.
+
 Pergunte onde está um projeto e veja a situação nas duas Casas, lado a lado. O Congresso Aberto é um servidor
 [MCP](https://modelcontextprotocol.io) para o Claude, o ChatGPT, o Cursor, o VS Code, o Codex e outros clientes
 compatíveis. O pacote e o repositório se chamam `congresso-mcp`.
